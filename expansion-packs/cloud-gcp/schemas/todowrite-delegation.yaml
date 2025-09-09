@@ -1,0 +1,190 @@
+# TodoWrite Schema: Expansion Pack Delegation Tracking
+# This schema tracks task delegation from James to expansion pack leaders
+
+schema:
+  name: "expansion_delegation"
+  version: "1.0.0"
+  description: "Tracks delegation of tasks from core dev to expansion pack leaders"
+  
+fields:
+  id:
+    type: "uuid"
+    description: "Unique identifier for this delegation"
+    required: true
+    auto_generate: true
+    
+  type:
+    type: "string"
+    description: "Type of task entry"
+    required: true
+    default: "expansion_delegation"
+    enum: ["expansion_delegation"]
+    
+  story_id:
+    type: "string"
+    description: "Reference to the current story being worked on"
+    required: true
+    
+  from_agent:
+    type: "string"
+    description: "Agent delegating the tasks (usually 'dev')"
+    required: true
+    default: "dev"
+    
+  to_agent:
+    type: "string"
+    description: "Expansion pack leader receiving delegation"
+    required: true
+    enum: ["cloud-gcp-lead", "mobile-lead", "ai-ml-lead"]
+    
+  expansion_pack:
+    type: "string"
+    description: "Which expansion pack is being activated"
+    required: true
+    
+  tasks:
+    type: "array"
+    description: "List of tasks being delegated"
+    required: true
+    items:
+      type: "object"
+      properties:
+        task_id:
+          type: "string"
+          description: "Story task ID"
+        description:
+          type: "string"
+          description: "Task description"
+        requirements:
+          type: "array"
+          items:
+            type: "string"
+        assigned_to:
+          type: "string"
+          description: "Which specialist will handle this"
+          
+  context:
+    type: "object"
+    description: "Minimal context for the expansion pack"
+    properties:
+      integration_points:
+        type: "array"
+        description: "How this integrates with main code"
+        items:
+          type: "string"
+      constraints:
+        type: "array"
+        description: "Any limitations or requirements"
+        items:
+          type: "string"
+      dependencies:
+        type: "array"
+        description: "Dependencies on other tasks/systems"
+        items:
+          type: "string"
+      deadlines:
+        type: "object"
+        properties:
+          soft:
+            type: "datetime"
+          hard:
+            type: "datetime"
+            
+  delegation_tree:
+    type: "object"
+    description: "Hierarchy of delegation"
+    properties:
+      leader:
+        type: "string"
+        description: "Expansion pack leader ID"
+      specialists:
+        type: "array"
+        items:
+          type: "object"
+          properties:
+            agent_id:
+              type: "string"
+            assigned_tasks:
+              type: "array"
+              items:
+                type: "string"
+                
+  status:
+    type: "string"
+    description: "Current status of the delegation"
+    required: true
+    default: "delegated"
+    enum: [
+      "delegated",
+      "acknowledged", 
+      "in_distribution",
+      "in_progress",
+      "consolidating",
+      "completed",
+      "blocked"
+    ]
+    
+  created_at:
+    type: "datetime"
+    description: "When delegation was created"
+    required: true
+    auto_generate: true
+    
+  updated_at:
+    type: "datetime"
+    description: "Last update to delegation"
+    required: true
+    auto_update: true
+    
+  completed_at:
+    type: "datetime"
+    description: "When all tasks were completed"
+    required: false
+
+indexes:
+  - fields: ["story_id"]
+    description: "Find all delegations for a story"
+    
+  - fields: ["from_agent", "status"]
+    description: "Track active delegations from an agent"
+    
+  - fields: ["to_agent", "status"]  
+    description: "Find work assigned to expansion packs"
+    
+  - fields: ["created_at"]
+    order: "DESC"
+    description: "Recent delegations first"
+
+relationships:
+  story:
+    type: "belongs_to"
+    model: "story"
+    foreign_key: "story_id"
+    
+  progress_updates:
+    type: "has_many"
+    model: "specialist_progress"
+    foreign_key: "delegation_id"
+
+validation:
+  - rule: "to_agent must be a registered expansion pack leader"
+  - rule: "tasks array cannot be empty"
+  - rule: "story_id must reference an active story"
+  - rule: "status transitions must follow valid flow"
+
+examples:
+  - description: "James delegates GCP tasks to Alex"
+    data:
+      type: "expansion_delegation"
+      story_id: "story-123"
+      from_agent: "dev"
+      to_agent: "cloud-gcp-lead"
+      expansion_pack: "cloud-gcp"
+      tasks:
+        - task_id: "2.1.1"
+          description: "Setup Cloud Run for API"
+          assigned_to: "gcp-compute-specialist"
+        - task_id: "2.1.2"
+          description: "Configure Firestore"
+          assigned_to: "gcp-storage-specialist"
+      status: "delegated"

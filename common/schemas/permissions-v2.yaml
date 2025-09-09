@@ -1,0 +1,148 @@
+# BMAD Enhanced Permission Model
+version: "2.0.0"
+description: "Defines file creation and interaction permissions with expansion pack file operations support"
+
+# Global mode switch
+expansion_pack_mode:
+  type: "enhanced"  # "traditional" | "enhanced"
+  
+permissions:
+  core_agents:
+    # [Core agents remain the same - no changes needed]
+    architect:
+      can_create:
+        - "docs/architecture/*.md"
+        - "docs/architecture/**/*.md"
+        - "docs/technical/*.md"
+      can_modify:
+        - "docs/architecture/*.md"
+        - "docs/stories/*.md"  # Only technical notes sections
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-architecture-liaison"
+      
+    dev:
+      can_create:
+        - "apps/**/*"
+        - "libs/**/*"
+        - "tools/**/*"
+        - "tests/**/*"
+        - "src/**/*"
+      can_modify:
+        - "docs/stories/*.md"  # Only Dev Agent Record sections
+        - "apps/**/*"
+        - "libs/**/*"
+        - "tools/**/*"
+        - "tests/**/*"
+        - "src/**/*"
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-lead"  # Any expansion pack leader (orchestration)
+      orchestration:
+        enabled: true
+        can_delegate_file_ownership: true  # NEW
+        can_coordinate_parallel_work: true  # NEW
+      
+  expansion_packs:
+    # Traditional mode (original BMAD)
+    traditional_permissions:
+      can_create: []
+      can_modify: []
+      can_read:
+        - "limited_context"
+      response_only: true
+      
+    # Enhanced mode (Phase 2.5 optimization)
+    enhanced_permissions:
+      can_create:
+        - "domain_specific"  # As defined in file-access-rules.yaml
+      can_modify:
+        - "domain_specific"  # As defined in file-access-rules.yaml
+      can_read:
+        - "project_files"
+      file_operations:
+        enabled: true
+        requires_file_access_config: true
+        tracked_in_todowrite: true
+        
+    # Domain-specific permissions (when enhanced mode active)
+    cloud-gcp:
+      when: "expansion_pack_mode.type == 'enhanced'"
+      file_access_config: "expansion-packs/cloud-gcp/config/file-access-rules.yaml"
+      allowed_paths:
+        - "infrastructure/**"
+        - "terraform/**"
+        - "deploy/**"
+        - ".github/workflows/**"
+      excluded_paths:
+        - "*.md"
+        - "src/core/**"
+        - ".bmad-core/**"
+        
+    mobile-development:
+      when: "expansion_pack_mode.type == 'enhanced'"
+      file_access_config: "expansion-packs/mobile-development/config/file-access-rules.yaml"
+      allowed_paths:
+        - "ios/**"
+        - "android/**"
+        - "src/components/**"
+        - "src/screens/**"
+      excluded_paths:
+        - "*.md"
+        - "src/services/**"
+        - "src/api/**"
+        
+enforcement:
+  mode_based:
+    traditional:
+      validate_before_write: true
+      prevent_all_expansion_writes: true
+      block_message: "In traditional mode, expansion packs cannot create/modify files"
+      
+    enhanced:
+      validate_domain_boundaries: true
+      check_file_access_config: true
+      track_in_todowrite: true
+      block_message: "File {path} outside allowed domain for {agent}"
+      
+  parallel_work_tracking:
+    when: "enhanced_mode"
+    require_ownership_assignment: true
+    prevent_conflicts: true
+    log_all_operations: true
+    
+  quality_gates:
+    enhanced_mode_requirements:
+      - "must_have_tests"
+      - "must_pass_linting"
+      - "must_update_todowrite"
+      - "must_be_reviewed_by_james"
+      
+special_rules:
+  mode_selection:
+    description: "Project can choose traditional or enhanced mode at initialization"
+    default: "traditional"  # Backward compatible
+    can_switch: false  # Once chosen, stick with it
+    
+  enhanced_mode_safety:
+    description: "Enhanced mode maintains security through domain isolation"
+    requirements:
+      - "Explicit file-access-rules.yaml required"
+      - "TodoWrite tracking mandatory"
+      - "James reviews all integrations"
+      - "Automated testing on all changes"
+      
+  backward_compatibility:
+    description: "Traditional mode preserves original BMAD behavior"
+    guarantee: "No breaking changes for existing projects"
+    
+migration:
+  from_traditional_to_enhanced:
+    steps:
+      1: "Create file-access-rules.yaml for each expansion pack"
+      2: "Update permissions.yaml to version 2.0.0"
+      3: "Set expansion_pack_mode.type to 'enhanced'"
+      4: "Train team on parallel development workflow"
+    rollback: "Set mode back to 'traditional' to restore original behavior"

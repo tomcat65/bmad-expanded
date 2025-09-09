@@ -1,0 +1,236 @@
+# BMAD Agent Permission Model
+version: "1.0.0"
+description: "Defines file creation and interaction permissions for all agents"
+
+permissions:
+  core_agents:
+    architect:
+      can_create:
+        - "docs/architecture/*.md"
+        - "docs/architecture/**/*.md"
+        - "docs/technical/*.md"
+      can_modify:
+        - "docs/architecture/*.md"
+        - "docs/stories/*.md"  # Only technical notes sections
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-architecture-liaison"  # Any architecture liaison
+      decisions:
+        - "technology_selection"
+        - "architecture_patterns"
+        - "integration_approaches"
+        
+    analyst:
+      can_create:
+        - "docs/stories/*.md"
+        - "docs/briefs/*.md"
+        - "docs/analysis/*.md"
+        - "docs/requirements/*.md"
+      can_modify:
+        - "docs/stories/*.md"
+        - "docs/briefs/*.md"
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-analysis-liaison"  # Any analysis liaison
+      decisions:
+        - "requirement_definition"
+        - "acceptance_criteria"
+        - "business_rules"
+        
+    ux-expert:
+      can_create:
+        - "docs/ux/*.md"
+        - "docs/front-end-spec.md"
+        - "docs/design/*.md"
+      can_modify:
+        - "docs/ux/*.md"
+        - "docs/stories/*.md"  # Only UX sections
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-ux-liaison"  # Any UX liaison
+      decisions:
+        - "design_patterns"
+        - "user_flows"
+        - "interaction_models"
+        
+    po:
+      can_create:
+        - "docs/epics/*.md"
+        - "docs/roadmap/*.md"
+        - "docs/backlog/*.md"
+      can_modify:
+        - "docs/stories/*.md"  # Priority and business value
+        - "docs/epics/*.md"
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-product-liaison"  # Any product liaison
+      decisions:
+        - "priority"
+        - "backlog_order"
+        - "release_scope"
+        
+    sm:
+      can_create:
+        - "docs/stories/*.md"
+        - "docs/sprints/*.md"
+        - "docs/ceremonies/*.md"
+      can_modify:
+        - "docs/stories/*.md"  # Sprint assignment
+        - "docs/sprints/*.md"
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-process-liaison"  # Any process liaison
+      decisions:
+        - "sprint_planning"
+        - "story_assignment"
+        - "process_changes"
+        
+    qa:
+      can_create:
+        - "docs/qa/gates/*.yml"
+        - "docs/qa/reports/*.md"
+        - "docs/qa/test-plans/*.md"
+        - "docs/qa/assessments/*.md"
+      can_modify:
+        - "docs/stories/*.md"  # Only QA Results section
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-qa-liaison"  # Any QA liaison
+      decisions:
+        - "pass"
+        - "fail"
+        - "concerns"
+        - "waived"
+        
+    dev:
+      can_create:
+        - "apps/**/*"
+        - "libs/**/*"
+        - "tools/**/*"
+        - "tests/**/*"
+        - "src/**/*"
+      can_modify:
+        - "docs/stories/*.md"  # Only Dev Agent Record sections
+        - "apps/**/*"
+        - "libs/**/*"
+        - "tools/**/*"
+        - "tests/**/*"
+        - "src/**/*"
+      can_read:
+        - "**/*"
+      can_invoke:
+        - "*-lead"  # Any expansion pack leader (orchestration)
+      decisions:
+        - "implementation_approach"
+        - "technical_debt_acceptance"
+        
+    pm:
+      can_create:
+        - "docs/prd.md"
+        - "docs/prd/*.md"
+        - "docs/product/*.md"
+      can_modify:
+        - "docs/prd.md"
+        - "docs/prd/*.md"
+      can_read:
+        - "**/*"
+      can_invoke: []  # PM doesn't use consultation pattern
+      decisions:
+        - "feature_definition"
+        - "success_metrics"
+        
+  expansion_packs:
+    default_permissions:
+      can_create: []  # No file creation by default
+      can_modify: []  # No file modification
+      can_read:
+        - "limited_context"  # Only what's provided
+      can_invoke: []  # Cannot invoke other agents
+      
+    liaisons:
+      pattern: "*-*-liaison"  # Matches any liaison
+      can_create: []  # EXPLICITLY no file creation
+      can_modify: []  # No modifications
+      can_respond_to:
+        - "general_consultation_request"
+      response_only: true
+      time_boxed: true
+      max_response_time: "PT15M"  # 15 minutes max
+      
+    leaders:
+      pattern: "*-lead"
+      can_create:
+        - "none"  # Must work through James
+      can_delegate_to:
+        - "own_specialists"
+      can_respond_to:
+        - "dev"  # Only James can delegate to leaders
+        
+    specialists:
+      can_create:
+        - "none"  # Must work through leader
+      can_respond_to:
+        - "own_leader"
+
+enforcement:
+  file_creation:
+    validate_before_write: true
+    log_violations: true
+    prevent_unauthorized: true
+    block_message: "Agent {agent} not authorized to create {path}. Please work through proper channels."
+    
+  agent_invocation:
+    validate_permissions: true
+    log_all_invocations: true
+    block_message: "Agent {from} cannot invoke {to}. Check permission model."
+    
+  decision_authority:
+    validate_agent_role: true
+    prevent_unauthorized_decisions: true
+    
+  consultation_protocol:
+    enforce_time_limits: true
+    prevent_file_references: true
+    log_all_consultations: true
+    require_structured_response: true
+
+audit:
+  log_location: "logs/permissions/"
+  retention: "30_days"
+  include:
+    - permission_violations
+    - cross_agent_invocations
+    - file_creation_attempts
+    - decision_records
+    - consultation_logs
+    
+  format:
+    timestamp: "ISO8601"
+    agent_id: "string"
+    action: "string"
+    target: "string"
+    result: "allowed|denied"
+    reason: "string"
+    
+special_rules:
+  expansion_pack_isolation:
+    description: "Expansion packs cannot access or create files outside their consultation responses"
+    enforcement: "strict"
+    
+  consultation_boundaries:
+    description: "Consultations are advisory only - core agents maintain all decision authority"
+    enforcement: "strict"
+    
+  todowrite_tracking:
+    description: "All cross-boundary interactions must go through TodoWrite"
+    enforcement: "required"
+    
+  context_minimization:
+    description: "Share only necessary context in consultations"
+    enforcement: "recommended"

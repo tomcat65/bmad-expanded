@@ -1,0 +1,277 @@
+# Cloud GCP Expansion Pack Configuration
+# Follows BMAD expansion pack guidelines with Context7 integration
+
+expansion_pack:
+  id: "cloud-gcp"
+  name: "Cloud GCP"
+  version: "1.0.0"
+  description: "GCP cloud infrastructure expertise with hierarchical orchestration through James"
+  author: "imgdoc DevOps Team"
+  bmad_version_required: ">=5.0.0"
+  
+pack_info:
+  category: "Infrastructure & Cloud"
+  tags: ["gcp", "cloud", "terraform", "infrastructure", "devops", "kubernetes", "firestore"]
+  license: "MIT"
+  
+tool_requirements:
+  context7:
+    required: true
+    libraries:
+      - "/google/cloud-docs"
+      - "/terraform/google-provider" 
+      - "/kubernetes/gke-docs"
+      - "/google/firebase-docs"
+    purpose: "Ensure latest documentation for all GCP services"
+
+agents:
+  leader:
+    - id: "cloud-gcp-lead"
+      name: "Alex"
+      role: "Cloud GCP Team Lead"
+      reports_to: "dev"
+      description: "Orchestrates GCP infrastructure tasks and coordinates specialists"
+      capabilities:
+        - "Receive and analyze infrastructure requirements from James"
+        - "Break down complex tasks into specialist assignments"
+        - "Coordinate between GCP specialists"
+        - "Consolidate outputs for James"
+        - "Track progress via TodoWrite"
+      
+  specialists:
+    - id: "gcp-compute-specialist"
+      name: "Chris"
+      role: "GCP Compute Specialist"
+      reports_to: "cloud-gcp-lead"
+      description: "Expert in GCP compute services: Cloud Run, GKE, Compute Engine"
+      expertise: ["cloud-run", "gke", "compute-engine", "load-balancing", "auto-scaling"]
+      
+    - id: "gcp-storage-specialist"
+      name: "Sam"
+      role: "GCP Storage Specialist"
+      reports_to: "cloud-gcp-lead"
+      description: "Expert in GCP storage solutions: Cloud Storage, Firestore, SQL"
+      expertise: ["cloud-storage", "firestore", "cloud-sql", "cdn", "backup-strategies"]
+      
+    - id: "gcp-security-specialist"
+      name: "Sec"
+      role: "GCP Security Specialist"  
+      reports_to: "cloud-gcp-lead"
+      description: "Expert in GCP security: IAM, Secret Manager, VPC, compliance"
+      expertise: ["iam", "secret-manager", "vpc", "firewall-rules", "compliance", "encryption"]
+      
+    - id: "gcp-terraform-specialist"
+      name: "Terry"
+      role: "GCP Terraform Specialist"
+      reports_to: "cloud-gcp-lead"
+      description: "Infrastructure as Code expert for GCP using Terraform"
+      expertise: ["terraform-modules", "state-management", "providers", "workspaces", "automation"]
+      
+  liaisons:
+    - id: "cloud-gcp-architecture-liaison"
+      name: "Arch-GCP"
+      role: "GCP Architecture Consultant"
+      reports_to: "cloud-gcp-lead"
+      responds_to_only: "architect"  # Only Alex can invoke
+      description: "Provides GCP architectural expertise to core architect without decision authority"
+      capabilities:
+        - technical_consultation
+        - pattern_recommendations
+        - best_practices_review
+        - security_assessment
+        - scalability_analysis
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+      
+    - id: "cloud-gcp-qa-liaison"
+      name: "Q-Sup"
+      role: "GCP QA Technical Consultant"
+      reports_to: "cloud-gcp-lead"
+      responds_to_only: "qa"  # Only Quinn can invoke
+      description: "Provides GCP technical expertise to QA without validation authority"
+      capabilities:
+        - technical_review
+        - security_assessment
+        - performance_analysis
+        - best_practices_validation
+        - infrastructure_testing
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT10M"
+      
+    - id: "cloud-gcp-analysis-liaison"
+      name: "Analyst-GCP"
+      role: "GCP Requirements Consultant"
+      reports_to: "cloud-gcp-lead"
+      responds_to_only: "analyst"  # Only Alice can invoke
+      description: "Provides GCP requirements expertise to analyst without decision authority"
+      capabilities:
+        - feasibility_assessment
+        - constraint_analysis
+        - compliance_guidance
+        - cost_implications
+        - platform_limitations
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+      
+    - id: "cloud-gcp-ux-liaison"
+      name: "UX-GCP"
+      role: "GCP UX Design Consultant"
+      reports_to: "cloud-gcp-lead"
+      responds_to_only: "ux-expert"  # Only Uma can invoke
+      description: "Provides GCP UX patterns to UX expert without design authority"
+      capabilities:
+        - gcp_console_patterns
+        - material_design_guidance
+        - cloud_ui_patterns
+        - admin_interface_design
+        - integration_guidelines
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+
+capabilities:
+  infrastructure_services:
+    compute:
+      - cloud_run
+      - google_kubernetes_engine
+      - compute_engine
+      - cloud_functions
+    storage:
+      - cloud_storage
+      - firestore
+      - cloud_sql
+      - memorystore
+    networking:
+      - vpc_networks
+      - cloud_load_balancing
+      - cloud_cdn
+      - cloud_dns
+    security:
+      - identity_access_management
+      - secret_manager
+      - cloud_kms
+      - vpc_security
+
+  development_tools:
+    - terraform
+    - gcloud_cli
+    - kubectl
+    - docker
+    
+  monitoring:
+    - cloud_monitoring
+    - cloud_logging
+    - error_reporting
+    - cloud_trace
+
+workflows:
+  infrastructure_setup:
+    description: "Complete GCP infrastructure setup for new projects"
+    agents_involved: ["cloud-gcp-lead", "all-specialists"]
+    
+  cloud_run_deployment:
+    description: "Deploy containerized applications to Cloud Run"
+    agents_involved: ["cloud-gcp-lead", "gcp-compute-specialist", "gcp-terraform-specialist"]
+    
+  firestore_integration:
+    description: "Setup and integrate Firestore database"
+    agents_involved: ["cloud-gcp-lead", "gcp-storage-specialist", "gcp-security-specialist"]
+    
+  security_baseline:
+    description: "Implement GCP security best practices"
+    agents_involved: ["cloud-gcp-lead", "gcp-security-specialist", "gcp-terraform-specialist"]
+
+integration:
+  james_integration:
+    domain_detection:
+      primary_keywords: ["gcp", "google cloud", "terraform", "cloud run", "firestore", "gke", "cloud storage"]
+      secondary_keywords: ["deploy", "infrastructure", "cloud", "kubernetes", "serverless"]
+      patterns:
+        - "deploy.*to.*gcp"
+        - "setup.*cloud run"
+        - "configure.*firestore"
+        - "create.*gcp.*infrastructure"
+        - "implement.*cloud storage"
+      min_confidence: 65
+      
+    delegation_protocol:
+      type: "hierarchical"
+      flow: "james -> cloud-gcp-lead -> specialists"
+      context_management: "minimal"
+      
+  todowrite_integration:
+    enabled: true
+    schemas:
+      - "schemas/todowrite-delegation.yaml"
+      - "schemas/todowrite-progress.yaml"
+    update_frequency: "on_milestone"
+
+dependencies:
+  bmad_core:
+    - "dev-agent-orchestration"
+    - "todowrite-integration"
+    - "story-management"
+    
+  required_tools:
+    - "gcloud SDK"
+    - "terraform >= 1.5.0"
+    - "kubectl"
+    - "docker"
+    
+  gcp_prerequisites:
+    - "GCP project"
+    - "Service account with appropriate permissions"
+    - "Billing account"
+
+imgdoc_specific:
+  primary_services:
+    - "Cloud Run for API hosting"
+    - "Firestore for document storage"
+    - "Cloud Storage for images"
+    - "CDN for content delivery"
+    - "Secret Manager for API keys"
+    
+  terraform_modules:
+    - "imgdoc-cloud-run"
+    - "imgdoc-firestore" 
+    - "imgdoc-storage"
+    - "imgdoc-networking"
+    - "imgdoc-security"
+
+best_practices:
+  development:
+    - "Always check context7 for latest API changes"
+    - "Use managed services where possible"
+    - "Implement least-privilege IAM"
+    - "Enable audit logging"
+    - "Use Terraform for all infrastructure"
+    
+  context7_usage:
+    - "Query before implementation"
+    - "Verify API versions"
+    - "Check deprecation notices"
+    - "Include doc references in outputs"
+
+version_history:
+  "1.0.0":
+    date: "2024-01-20"
+    changes:
+      - "Initial release with 4 specialists"
+      - "Full Context7 integration"
+      - "imgdoc-specific templates"
+      - "TodoWrite tracking"

@@ -1,0 +1,20 @@
+# Cloud-GCP File Access Rules
+file_access_config:
+  expansion_pack: cloud-gcp
+  version: "2.0"
+  
+  allowed_paths:
+    - "infrastructure/**"
+    - "terraform/**"
+    - "deploy/**"
+    - ".github/workflows/**"
+    
+  excluded_paths:
+    - "*.md"
+    - "src/core/**"
+    - ".bmad-core/**"
+    
+  operations:
+    create: true
+    modify: true
+    delete: requires_approval

@@ -1,0 +1,449 @@
+# Global Context7 Configuration
+global_context7_config:
+  enforcement: "strict"
+  default_check_depth: "comprehensive"
+  version_tracking: true
+  security_priority: "critical"
+  cache_duration: 3600
+
+# BMAD Expansion Pack Detection Patterns
+# This file enables automatic domain detection for intelligent agent enhancement
+
+detection_patterns:
+  cloud-gcp:
+    keywords: 
+      primary: [gcp, "google cloud", firestore, "cloud run", terraform, gke, bigquery, pubsub, "cloud functions"]
+      secondary: [gcs, "cloud storage", dataflow, spanner, "cloud sql", "app engine", "cloud build"]
+    file_patterns: 
+      - "*.tf"
+      - "terraform/"
+      - "gcp/"
+      - ".gcloudignore"
+      - "app.yaml"
+      - "cloudbuild.yaml"
+    code_patterns: 
+      - "from google.cloud"
+      - "gcloud"
+      - "@google-cloud/"
+      - "resource \"google_"
+      - "googleapis.com"
+    confidence_threshold: 65
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/google/cloud-docs"
+              sections: ["cloud-run", "firestore", "storage", "iam", "compute"]
+              check_for: ["api-versions", "deprecations", "security-bulletins"]
+            - id: "/terraform/docs"
+              sections: ["google-provider", "modules", "state"]
+              version_constraint: ">=1.0"
+            - id: "/google/firebase-docs"
+              when: "keywords_include:firestore,firebase"
+          conditional:
+            - id: "/kubernetes/docs"
+              when: "detected:gke,kubernetes"
+              sections: ["gke-specific", "workloads", "networking"]
+            - id: "/docker/docs"
+              when: "detected:containers,cloud-run"
+            - id: "/prometheus/docs"
+              when: "detected:monitoring,metrics"
+        verification_points:
+          - pre_pattern_confirmation: "Verify library availability"
+          - post_pattern_detection: "Load relevant sections"
+          - pre_delegation: "Include in requirements"
+          - during_implementation: "Continuous reference"
+          - post_implementation: "Verify in outputs"
+        required_outputs:
+          - library_versions: "Exact versions used"
+          - api_versions: "API versions targeted"
+          - deprecation_notes: "Any deprecated features"
+          - migration_paths: "For any legacy patterns"
+    
+  mobile-development:
+    keywords:
+      primary: [ios, android, "react native", flutter, xcode, gradle, expo, "native app"]
+      secondary: [navigation, "deep linking", "push notifications", "app store", fastlane, eas]
+    file_patterns: 
+      - "ios/"
+      - "android/"
+      - "*.xcodeproj"
+      - "*.xcworkspace"
+      - "*.gradle"
+      - "app.json"
+      - "eas.json"
+      - "metro.config.js"
+    code_patterns: 
+      - "import { Platform }"
+      - "react-native"
+      - "flutter/"
+      - "UIKit"
+      - "androidx"
+      - "React.Native"
+    confidence_threshold: 70
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/react-native/docs"
+              sections: ["core", "navigation", "state", "native-modules"]
+              min_version: "0.70"
+            - id: "/expo/docs"
+              when: "detected:expo"
+              sections: ["sdk", "build", "eas"]
+            - id: "/flutter/docs"
+              when: "detected:flutter,dart"
+              sections: ["widgets", "state", "platform-integration"]
+          platform_specific:
+            ios:
+              - id: "/apple/ios-docs"
+                sections: ["uikit", "swiftui", "core-apis"]
+              - id: "/swift/docs"
+                min_version: "5.0"
+            android:
+              - id: "/android/docs"
+                sections: ["jetpack", "compose", "architecture"]
+              - id: "/kotlin/docs"
+                min_version: "1.8"
+        verification_points:
+          - pre_development: "Check platform-specific requirements"
+          - during_implementation: "Verify native API usage"
+          - post_implementation: "Validate cross-platform compatibility"
+        required_outputs:
+          - platform_versions: "iOS/Android minimum versions"
+          - native_modules_used: "List of native dependencies"
+          - compatibility_matrix: "Device/OS support matrix"
+    
+  infrastructure:
+    keywords:
+      primary: [kubernetes, docker, helm, terraform, ansible, "ci/cd", devops, "github actions"]
+      secondary: [monitoring, prometheus, grafana, logging, elk, datadog, "new relic"]
+    file_patterns: 
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "*.yaml"
+      - "*.yml"
+      - ".gitlab-ci.yml"
+      - "Jenkinsfile"
+      - ".github/workflows/"
+    code_patterns: 
+      - "apiVersion:"
+      - "kind:"
+      - "FROM"
+      - "EXPOSE"
+      - "terraform {"
+      - "ansible-playbook"
+    confidence_threshold: 60
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/terraform/docs"
+              sections: ["providers", "modules", "state-management", "backends"]
+              min_version: "1.0"
+            - id: "/kubernetes/docs"
+              sections: ["workloads", "networking", "storage", "rbac"]
+              check_for: ["api-deprecations", "crd-versions"]
+            - id: "/helm/docs"
+              when: "detected:helm,charts"
+              sections: ["charts", "values", "hooks"]
+          cloud_providers:
+            - id: "/aws/docs"
+              when: "detected:aws,ec2,s3"
+              sections: ["iam", "vpc", "compute", "storage"]
+            - id: "/azure/docs"
+              when: "detected:azure,aks"
+              sections: ["resource-manager", "identity", "networking"]
+            - id: "/google/cloud-docs"
+              when: "detected:gcp,gke"
+              sections: ["iam", "networking", "compute"]
+          tools:
+            - id: "/ansible/docs"
+              when: "detected:ansible,playbook"
+            - id: "/pulumi/docs"
+              when: "detected:pulumi"
+        verification_points:
+          - pre_provisioning: "Validate provider versions"
+          - during_deployment: "Check resource compatibility"
+          - post_deployment: "Verify infrastructure state"
+        required_outputs:
+          - provider_versions: "All IaC provider versions"
+          - resource_inventory: "Deployed resource list"
+          - security_compliance: "Security scan results"
+    
+  ux-shadcn:
+    keywords:
+      primary: [shadcn, "radix ui", "component library", "design system", tailwind]
+      secondary: [components, ui, accessibility, "dark mode", theming]
+    file_patterns:
+      - "components/ui/"
+      - "shadcn.config"
+      - "tailwind.config"
+      - "components.json"
+    code_patterns:
+      - "import { Button } from \"@/components/ui"
+      - "cn("
+      - "radix-ui"
+      - "class-variance-authority"
+    confidence_threshold: 75
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/shadcn/ui"
+              sections: ["components", "themes", "utilities", "primitives"]
+              check_for: ["component-updates", "breaking-changes"]
+            - id: "/radix-ui/docs"
+              sections: ["primitives", "colors", "accessibility"]
+            - id: "/tailwindcss/docs"
+              sections: ["utilities", "components", "customization"]
+              min_version: "3.0"
+          frameworks:
+            - id: "/react/docs"
+              sections: ["hooks", "components", "patterns"]
+              min_version: "18.0"
+            - id: "/next.js/docs"
+              when: "detected:nextjs,app-router"
+              sections: ["app-router", "components", "styling"]
+            - id: "/vue/docs"
+              when: "detected:vue,nuxt"
+              sections: ["composition-api", "components"]
+          design_systems:
+            - id: "/figma/plugin-docs"
+              when: "detected:figma,design-tokens"
+            - id: "/storybook/docs"
+              when: "detected:storybook"
+        verification_points:
+          - pre_implementation: "Check component compatibility"
+          - during_development: "Validate accessibility standards"
+          - post_implementation: "Verify responsive behavior"
+        required_outputs:
+          - component_inventory: "Used shadcn components"
+          - accessibility_score: "WCAG compliance level"
+          - browser_support: "Compatibility matrix"
+    
+  blockchain:
+    keywords:
+      primary: [ethereum, web3, "smart contract", solidity, hardhat, truffle, foundry]
+      secondary: [nft, defi, metamask, "wallet connect", ethers, wagmi]
+    file_patterns:
+      - "*.sol"
+      - "contracts/"
+      - "hardhat.config"
+      - "truffle-config"
+      - "foundry.toml"
+    code_patterns:
+      - "pragma solidity"
+      - "import \"@openzeppelin"
+      - "ethers."
+      - "web3."
+      - "contract "
+    confidence_threshold: 65
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/ethereum/docs"
+              sections: ["smart-contracts", "web3", "evm", "gas-optimization"]
+              check_for: ["security-vulnerabilities", "gas-efficiency"]
+            - id: "/solidity/docs"
+              sections: ["contracts", "security", "patterns", "upgrades"]
+              min_version: "0.8.0"
+            - id: "/web3js/docs"
+              when: "detected:web3,ethers"
+              sections: ["providers", "contracts", "accounts"]
+          frameworks:
+            - id: "/hardhat/docs"
+              when: "detected:hardhat"
+              sections: ["testing", "deployment", "plugins"]
+            - id: "/foundry/docs"
+              when: "detected:foundry,forge"
+              sections: ["testing", "fuzzing", "deployment"]
+            - id: "/truffle/docs"
+              when: "detected:truffle"
+          security:
+            - id: "/openzeppelin/contracts"
+              sections: ["access", "tokens", "security", "upgrades"]
+            - id: "/chainlink/docs"
+              when: "detected:oracle,chainlink"
+          layer2:
+            - id: "/polygon/docs"
+              when: "detected:polygon,matic"
+            - id: "/arbitrum/docs"
+              when: "detected:arbitrum"
+        verification_points:
+          - pre_deployment: "Security audit checklist"
+          - during_development: "Gas optimization checks"
+          - post_deployment: "Contract verification"
+        required_outputs:
+          - contract_addresses: "Deployed contract addresses"
+          - gas_estimates: "Transaction cost analysis"
+          - security_report: "Vulnerability scan results"
+    
+  data-science:
+    keywords:
+      primary: [machine learning, "data science", tensorflow, pytorch, pandas, numpy, jupyter]
+      secondary: [sklearn, model, training, dataset, visualization, matplotlib]
+    file_patterns:
+      - "*.ipynb"
+      - "*.py"
+      - "models/"
+      - "notebooks/"
+      - "data/"
+    code_patterns:
+      - "import pandas"
+      - "import numpy"
+      - "import tensorflow"
+      - "import torch"
+      - "from sklearn"
+    confidence_threshold: 70
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/pandas/docs"
+              sections: ["dataframes", "io", "operations", "performance"]
+              min_version: "2.0"
+            - id: "/numpy/docs"
+              sections: ["arrays", "operations", "broadcasting"]
+            - id: "/scikit-learn/docs"
+              sections: ["preprocessing", "models", "evaluation", "pipelines"]
+              check_for: ["deprecated-estimators", "api-changes"]
+          visualization:
+            - id: "/matplotlib/docs"
+              sections: ["plotting", "customization", "backends"]
+            - id: "/seaborn/docs"
+              when: "detected:seaborn,sns"
+            - id: "/plotly/docs"
+              when: "detected:plotly,dash"
+              sections: ["express", "graph-objects", "dash-apps"]
+          deep_learning:
+            - id: "/tensorflow/docs"
+              when: "detected:tensorflow,tf,keras"
+              sections: ["layers", "training", "deployment"]
+              min_version: "2.10"
+            - id: "/pytorch/docs"
+              when: "detected:pytorch,torch"
+              sections: ["tensors", "autograd", "nn", "optimization"]
+            - id: "/huggingface/transformers"
+              when: "detected:transformers,bert,gpt"
+          big_data:
+            - id: "/spark/docs"
+              when: "detected:pyspark,spark"
+              sections: ["sql", "mllib", "streaming"]
+            - id: "/dask/docs"
+              when: "detected:dask"
+        verification_points:
+          - pre_processing: "Validate data formats and schemas"
+          - during_training: "Monitor resource usage and convergence"
+          - post_modeling: "Verify model performance metrics"
+        required_outputs:
+          - library_versions: "All ML library versions"
+          - model_metrics: "Performance evaluation results"
+          - resource_requirements: "Memory/GPU specifications"
+    
+  game-development:
+    keywords:
+      primary: [unity, unreal, godot, "game engine", gameplay, "level design"]
+      secondary: [physics, rendering, "game loop", assets, sprites, "3d models"]
+    file_patterns:
+      - "*.unity"
+      - "*.uproject"
+      - "*.godot"
+      - "Assets/"
+      - "Scripts/"
+    code_patterns:
+      - "UnityEngine"
+      - "Unreal."
+      - "extends Node"
+      - "GameObject"
+      - "Update()"
+    confidence_threshold: 75
+    quality_requirements:
+      context7_verification:
+        required: true
+        priority: "CRITICAL"
+        enforcement: "blocking_in_enhanced_mode"
+        libraries:
+          core:
+            - id: "/unity/docs"
+              sections: ["scripting", "graphics", "physics", "ui", "multiplayer"]
+              min_version: "2022.3"
+              check_for: ["deprecated-apis", "performance-tips"]
+            - id: "/unreal/docs"
+              when: "detected:unreal,ue5"
+              sections: ["blueprints", "cpp-api", "rendering", "physics"]
+            - id: "/godot/docs"
+              when: "detected:godot,gdscript"
+              sections: ["nodes", "scripting", "physics", "rendering"]
+          web_game:
+            - id: "/threejs/docs"
+              when: "detected:threejs,webgl"
+              sections: ["scene", "geometry", "materials", "animation"]
+            - id: "/phaser/docs"
+              when: "detected:phaser"
+              sections: ["gameobjects", "physics", "input", "audio"]
+            - id: "/babylonjs/docs"
+              when: "detected:babylon"
+          game_services:
+            - id: "/steamworks/docs"
+              when: "detected:steam,steamworks"
+              sections: ["api", "matchmaking", "workshop"]
+            - id: "/playfab/docs"
+              when: "detected:playfab,multiplayer"
+            - id: "/photon/docs"
+              when: "detected:photon,pun"
+          graphics:
+            - id: "/directx/docs"
+              when: "detected:directx,dx11,dx12"
+            - id: "/vulkan/docs"
+              when: "detected:vulkan"
+            - id: "/metal/docs"
+              when: "detected:metal,ios-graphics"
+        verification_points:
+          - pre_development: "Check platform requirements"
+          - during_development: "Performance profiling"
+          - post_development: "Platform compliance testing"
+        required_outputs:
+          - engine_version: "Game engine and version"
+          - platform_targets: "Target platforms and specs"
+          - performance_metrics: "FPS, memory usage, load times"
+
+# Detection rules configuration
+detection_config:
+  # How to calculate confidence scores
+  scoring:
+    primary_keyword_weight: 10
+    secondary_keyword_weight: 5
+    file_pattern_weight: 15
+    code_pattern_weight: 20
+    
+  # Multi-domain detection
+  multi_domain:
+    enabled: true
+    max_domains: 3
+    min_confidence_for_secondary: 50
+    
+  # Pattern learning (future enhancement)
+  learning:
+    enabled: false
+    feedback_threshold: 10
+    auto_adjust_confidence: false

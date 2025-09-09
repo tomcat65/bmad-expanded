@@ -1,0 +1,80 @@
+# BMAD Context Bridge - Session State Management
+# Enables coordination between Cursor and Claude Code in dual-AI workflows
+
+session_management:
+  # Core session tracking
+  session:
+    id: null
+    created_at: null
+    last_activity: null
+    current_story: null
+    current_agent: null
+    current_epic: null
+    
+  # Dual AI mode coordination
+  dual_ai_mode:
+    enabled: false
+    cursor:
+      last_file: null
+      last_action: null
+      last_edit_location: null
+      active_story: null
+      pending_tasks: []
+    claude_code:
+      last_command: null
+      active_agent: null
+      current_task: null
+      pending_deliverables: []
+      
+  # Expansion pack context
+  expansion_context:
+    detected_domains: []
+    confidence_scores: {}
+    active_specialists: []
+    pending_deliverables: []
+    domain_history: []
+    
+  # Task synchronization
+  task_sync:
+    shared_tasks: []
+    cursor_assigned: []
+    claude_assigned: []
+    completed: []
+    blocked: []
+    
+# State transition rules
+state_transitions:
+  agent_switch:
+    - from: any
+      to: any
+      condition: "explicit_switch_command"
+      action: "save_context"
+      
+  domain_detection:
+    - from: story_loaded
+      to: expansion_active
+      condition: "confidence > threshold"
+      action: "activate_expansion"
+      
+  task_handoff:
+    - from: cursor_edit
+      to: claude_review
+      condition: "task_complete"
+      action: "sync_changes"
+      
+# Context preservation rules
+context_preservation:
+  on_agent_switch:
+    - save_current_state
+    - preserve_story_context
+    - maintain_task_progress
+    
+  on_session_resume:
+    - restore_last_state
+    - check_file_changes
+    - sync_task_status
+    
+  on_expansion_activation:
+    - preserve_main_context
+    - isolate_domain_context
+    - track_specialist_state

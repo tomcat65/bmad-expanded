@@ -1,0 +1,201 @@
+{
+  "name": "Cloud GCP Operations",
+  "version": "2.0.0",
+  "description": "GCP operations integrated with Context7 and BMAD expansion pack architecture",
+  "expansion_pack": "cloud-gcp",
+  "context7_required": true,
+  
+  "commands": {
+    "terraform": {
+      "init": {
+        "description": "Initialize Terraform workspace with GCS backend",
+        "command": "terraform init -backend-config=backend.tfvars",
+        "permissions": ["Bash(terraform init:*)"],
+        "context7_check": {
+          "library": "/hashicorp/terraform",
+          "sections": ["gcs-backend", "initialization"]
+        },
+        "pre_check": "Ensure GCS bucket exists for state storage"
+      },
+      "plan": {
+        "description": "Create Terraform execution plan with cost estimation",
+        "command": "terraform plan -out=tfplan",
+        "permissions": ["Bash(terraform plan:*)"],
+        "context7_check": {
+          "library": "/hashicorp/terraform",
+          "sections": ["planning", "best-practices"]
+        },
+        "post_action": "Review estimated costs before applying"
+      },
+      "apply": {
+        "description": "Apply Terraform changes with safety checks",
+        "command": "terraform apply tfplan",
+        "permissions": ["Bash(terraform apply:*)"],
+        "requireConfirmation": true,
+        "context7_check": {
+          "library": "/hashicorp/terraform",
+          "sections": ["apply-safety", "state-locking"]
+        }
+      },
+      "destroy": {
+        "description": "Destroy Terraform resources with backup",
+        "command": "terraform destroy",
+        "permissions": ["Bash(terraform destroy:*)"],
+        "requireConfirmation": true,
+        "pre_check": "Backup state file before destruction"
+      }
+    },
+    
+    "gcp": {
+      "auth": {
+        "description": "Authenticate with GCP using service account",
+        "command": "gcloud auth application-default login",
+        "permissions": ["Bash(gcloud auth:*)"],
+        "alternative": "Use service account key for automation"
+      },
+      "setProject": {
+        "description": "Set active GCP project",
+        "command": "gcloud config set project ${GCP_PROJECT_ID}",
+        "permissions": ["Bash(gcloud config:*)"],
+        "variables": {
+          "GCP_PROJECT_ID": "Project ID from story requirements"
+        }
+      },
+      "enableApis": {
+        "description": "Enable required GCP APIs for imgdoc",
+        "command": "gcloud services enable compute.googleapis.com container.googleapis.com cloudbuild.googleapis.com cloudtasks.googleapis.com firestore.googleapis.com sqladmin.googleapis.com monitoring.googleapis.com logging.googleapis.com run.googleapis.com storage-component.googleapis.com",
+        "permissions": ["Bash(gcloud services:*)"],
+        "context7_check": {
+          "library": "/google/cloud-platform",
+          "sections": ["api-enablement"]
+        }
+      },
+      "getCredentials": {
+        "description": "Get GKE cluster credentials",
+        "command": "gcloud container clusters get-credentials ${CLUSTER_NAME} --region ${GCP_REGION}",
+        "permissions": ["Bash(gcloud container:*)"],
+        "variables": {
+          "CLUSTER_NAME": "From infrastructure outputs",
+          "GCP_REGION": "From story requirements"
+        }
+      }
+    },
+    
+    "kubernetes": {
+      "getPods": {
+        "description": "List all pods across namespaces",
+        "command": "kubectl get pods --all-namespaces",
+        "permissions": ["Bash(kubectl get:*)"]
+      },
+      "deploy": {
+        "description": "Apply Kubernetes manifests",
+        "command": "kubectl apply -f k8s/",
+        "permissions": ["Bash(kubectl apply:*)"],
+        "pre_check": "Validate manifests with kubectl dry-run"
+      },
+      "rollback": {
+        "description": "Rollback deployment to previous version",
+        "command": "kubectl rollout undo deployment/${DEPLOYMENT_NAME} -n ${NAMESPACE}",
+        "permissions": ["Bash(kubectl rollout:*)"],
+        "variables": {
+          "DEPLOYMENT_NAME": "imgdoc-api",
+          "NAMESPACE": "production"
+        }
+      },
+      "logs": {
+        "description": "Stream pod logs for debugging",
+        "command": "kubectl logs -f deployment/${DEPLOYMENT_NAME} -n ${NAMESPACE} --tail=100",
+        "permissions": ["Bash(kubectl logs:*)"]
+      }
+    },
+    
+    "cloudrun": {
+      "deploy": {
+        "description": "Deploy service to Cloud Run",
+        "command": "gcloud run deploy ${SERVICE_NAME} --image=${IMAGE_URL} --region=${REGION} --allow-unauthenticated",
+        "permissions": ["Bash(gcloud run:*)"],
+        "context7_check": {
+          "library": "/google/cloud-run",
+          "sections": ["deployment", "best-practices"]
+        }
+      },
+      "setTraffic": {
+        "description": "Split traffic between revisions",
+        "command": "gcloud run services update-traffic ${SERVICE_NAME} --to-revisions=${REVISION}=100",
+        "permissions": ["Bash(gcloud run:*)"]
+      }
+    },
+    
+    "monitoring": {
+      "createDashboard": {
+        "description": "Create monitoring dashboard from template",
+        "command": "gcloud monitoring dashboards create --config-from-file=dashboards/api-dashboard.yaml",
+        "permissions": ["Bash(gcloud monitoring:*)"],
+        "template_location": "templates/monitoring/dashboard-template.yaml"
+      },
+      "createAlert": {
+        "description": "Create alert policy for SLOs",
+        "command": "gcloud alpha monitoring policies create --config-from-file=alerts/slo-alerts.yaml",
+        "permissions": ["Bash(gcloud alpha monitoring:*)"]
+      },
+      "viewLogs": {
+        "description": "Query recent error logs",
+        "command": "gcloud logging read 'severity>=ERROR' --limit=50 --format=json",
+        "permissions": ["Bash(gcloud logging:*)"]
+      }
+    },
+    
+    "security": {
+      "scanImage": {
+        "description": "Scan container image for vulnerabilities",
+        "command": "gcloud container images scan ${IMAGE_URL}",
+        "permissions": ["Bash(gcloud container images:*)"]
+      },
+      "createServiceAccount": {
+        "description": "Create service account with minimal permissions",
+        "command": "gcloud iam service-accounts create ${SA_NAME} --display-name='${DISPLAY_NAME}'",
+        "permissions": ["Bash(gcloud iam:*)"],
+        "follow_up": "Bind only required roles"
+      }
+    }
+  },
+  
+  "workflows": {
+    "deployCloudRun": {
+      "description": "Complete Cloud Run deployment workflow",
+      "steps": [
+        "gcp.setProject",
+        "gcp.enableApis",
+        "security.scanImage",
+        "cloudrun.deploy",
+        "monitoring.createAlert"
+      ],
+      "context7_reference": "/google/cloud-run/deployment-guide"
+    },
+    
+    "setupGKE": {
+      "description": "Complete GKE setup and deployment",
+      "steps": [
+        "terraform.init",
+        "terraform.plan",
+        "terraform.apply",
+        "gcp.getCredentials",
+        "kubernetes.deploy"
+      ]
+    },
+    
+    "setupMonitoring": {
+      "description": "Configure complete observability",
+      "steps": [
+        "monitoring.createDashboard",
+        "monitoring.createAlert"
+      ]
+    }
+  },
+  
+  "integration": {
+    "with_james": "Commands available through expansion pack orchestration",
+    "with_todowrite": "Progress tracked automatically",
+    "with_context7": "All commands check latest documentation"
+  }
+}

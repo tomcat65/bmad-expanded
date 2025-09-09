@@ -1,0 +1,175 @@
+# BMAD Expansion Pack Orchestration Schema
+# Defines how expansion packs integrate with James (dev agent)
+
+orchestration_schema:
+  version: "1.0.0"
+  description: "Schema for expansion pack registration and orchestration"
+  
+expansion_pack_registration:
+  required_fields:
+    id: 
+      type: string
+      pattern: "^[a-z-]+$"
+      description: "Unique identifier for the expansion pack"
+      
+    name:
+      type: string
+      description: "Human-readable name"
+      
+    leader:
+      type: string
+      description: "ID of the lead agent for this expansion"
+      
+    specialists:
+      type: array
+      items:
+        type: string
+      description: "List of specialist agent IDs"
+      
+    domain_patterns:
+      type: object
+      properties:
+        keywords:
+          type: array
+          items:
+            type: string
+        confidence_threshold:
+          type: integer
+          minimum: 0
+          maximum: 100
+          
+  optional_fields:
+    version:
+      type: string
+      pattern: "^\\d+\\.\\d+\\.\\d+$"
+      
+    dependencies:
+      type: object
+      properties:
+        context7_libraries:
+          type: array
+          items:
+            type: string
+            
+    capabilities:
+      type: array
+      items:
+        type: object
+        properties:
+          name:
+            type: string
+          description:
+            type: string
+            
+# Orchestration workflow
+orchestration_workflow:
+  detection_phase:
+    trigger: "story_load"
+    steps:
+      - load_patterns: "common/patterns/expansion-detection.yaml"
+      - analyze_content: "story + context"
+      - calculate_confidence: "per domain"
+      - threshold_check: "confidence > threshold"
+      
+  activation_phase:
+    trigger: "domain_detected"
+    steps:
+      - suggest_to_user: "Show detected domains"
+      - await_confirmation: "User approval"
+      - load_expansion_leader: "From expansion pack"
+      - create_delegation: "TodoWrite entry"
+      
+  delegation_phase:
+    trigger: "expansion_activated"
+    steps:
+      - minimal_context: "Only relevant info"
+      - task_assignment: "To leader agent"
+      - progress_tracking: "Via TodoWrite"
+      - deliverable_collection: "Structured format"
+      
+  integration_phase:
+    trigger: "tasks_complete"
+    steps:
+      - collect_outputs: "From all specialists"
+      - validate_format: "Check deliverables"
+      - integrate_code: "Into main project"
+      - update_story: "Mark completed"
+      
+# Communication protocol
+communication:
+  james_to_leader:
+    format: "structured_yaml"
+    fields:
+      - story_id
+      - relevant_tasks
+      - integration_points
+      - constraints
+      - expected_outputs
+      
+  leader_to_specialists:
+    format: "task_based"
+    fields:
+      - task_id
+      - task_description
+      - required_output
+      - dependencies
+      - deadline
+      
+  specialist_to_leader:
+    format: "deliverable"
+    fields:
+      - task_id
+      - status
+      - output
+      - blockers
+      - notes
+      
+  leader_to_james:
+    format: "consolidated_report"
+    fields:
+      - summary
+      - deliverables
+      - integration_instructions
+      - issues
+      - recommendations
+      
+# TodoWrite integration
+todowrite_schema:
+  delegation_entry:
+    type: "expansion_delegation"
+    fields:
+      - expansion_id
+      - leader_id
+      - story_id
+      - tasks
+      - status
+      - created_at
+      - updated_at
+      
+  progress_entry:
+    type: "expansion_progress"
+    fields:
+      - delegation_id
+      - specialist_id
+      - task_id
+      - progress_percentage
+      - blockers
+      - eta
+      
+# Quality gates
+quality_requirements:
+  context7_usage:
+    mandatory: true
+    check: "All specialists must reference Context7 docs"
+    
+  output_format:
+    mandatory: true
+    check: "Deliverables match expected schema"
+    
+  testing:
+    mandatory: true
+    check: "All code includes appropriate tests"
+    
+  documentation:
+    mandatory: true
+    check: "Integration points documented"

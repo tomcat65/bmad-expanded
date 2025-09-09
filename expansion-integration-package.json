@@ -1,0 +1,31 @@
+{
+  "name": "bmad-expansion-integration",
+  "version": "1.0.0",
+  "description": "BMAD Expansion Pack Integration - Dynamic loading without core modifications",
+  "scripts": {
+    "integrate-expansions": "node common/utils/integrate-expansion-packs.js",
+    "discover-packs": "node common/utils/expansion-pack-loader.js",
+    "create-expansion": "node tools/create-expansion-pack.js",
+    "build": "npm run integrate-expansions && npm run build-agents",
+    "build-agents": "echo 'Building agent bundles with dynamic registry...'",
+    "test-detection": "node tools/test-expansion-detection.js",
+    "install-from-hub": "node tools/install-from-hub.js"
+  },
+  "bmad": {
+    "expansion-packs": {
+      "registry": ".bmad-core/expansion-registry.yaml",
+      "auto-discover": true,
+      "lazy-load": true,
+      "hub-url": "https://hub.bmad.dev"
+    },
+    "build": {
+      "inject-registry": true,
+      "preserve-core": true,
+      "optimization": "runtime"
+    }
+  },
+  "hooks": {
+    "pre-build": "npm run integrate-expansions",
+    "post-install": "npm run discover-packs"
+  }
+}

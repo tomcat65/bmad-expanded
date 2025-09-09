@@ -1,0 +1,335 @@
+# Mobile Development Expansion Pack Configuration
+
+expansion_pack:
+  name: "Mobile Development"
+  version: "1.0.0"
+  description: "Comprehensive mobile development agent system with specialized iOS, Android, UX, Performance, and Store optimization agents"
+  author: "BMad Mobile Development Team"
+  bmad_version_required: ">=5.0.0"
+  
+pack_info:
+  category: "Technical Development"
+  tags: ["mobile", "ios", "android", "cross-platform", "performance", "store-optimization"]
+  license: "MIT"
+  documentation_url: "docs/mobile-development-pack.md"
+  support_url: "https://github.com/bmad-method/mobile-development-pack"
+
+agents:
+  primary:
+    - id: "mobile-dev-lead"
+      role: "Mobile Development Tech Lead"
+      description: "Orchestrates mobile development subagents and maintains Todowrite tool"
+      specialization: ["coordination", "quality-gates", "tdd-compliance", "agent-deployment"]
+      
+  specialists:
+    - id: "ios-specialist"
+      role: "iOS Development Specialist"
+      description: "Native iOS development with Swift, SwiftUI, and Apple ecosystem"
+      specialization: ["swift", "swiftui", "ios-sdk", "apple-guidelines", "app-store"]
+      
+    - id: "android-specialist"
+      role: "Android Development Specialist"
+      description: "Native Android development with Kotlin, Jetpack Compose, and Google ecosystem"
+      specialization: ["kotlin", "jetpack-compose", "android-sdk", "material-design", "play-store"]
+      
+    - id: "mobile-ux-designer"
+      role: "Mobile UX/UI Design Specialist"
+      description: "Mobile-first design, touch interfaces, and cross-platform consistency"
+      specialization: ["mobile-ux", "touch-interfaces", "accessibility", "responsive-design"]
+      
+    - id: "performance-tuner"
+      role: "Mobile Performance Optimization Specialist"
+      description: "App performance, battery optimization, and mobile-specific performance tuning"
+      specialization: ["performance", "battery-optimization", "memory-management", "profiling"]
+      
+    - id: "app-store-optimizer"
+      role: "App Store Optimization Specialist"
+      description: "ASO strategies, store compliance, and app marketplace optimization"
+      specialization: ["aso", "store-compliance", "metadata-optimization", "review-management"]
+      
+  liaisons:
+    - id: "mobile-architecture-liaison"
+      name: "Mobile-Arch"
+      role: "Mobile Architecture Consultant"
+      reports_to: "mobile-dev-lead"
+      responds_to_only: "architect"  # Only Alex can invoke
+      description: "Provides mobile architectural expertise to core architect without decision authority"
+      capabilities:
+        - technical_consultation
+        - pattern_recommendations
+        - platform_guidelines
+        - performance_assessment
+        - cross_platform_strategies
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+      
+    - id: "mobile-qa-liaison"
+      name: "Mobile-Q"
+      role: "Mobile QA Technical Consultant"
+      reports_to: "mobile-dev-lead"
+      responds_to_only: "qa"  # Only Quinn can invoke
+      description: "Provides mobile testing expertise to QA without validation authority"
+      capabilities:
+        - platform_testing_guidance
+        - performance_testing
+        - security_assessment
+        - store_compliance_check
+        - cross_platform_validation
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT10M"
+      
+    - id: "mobile-analysis-liaison"
+      name: "Mobile-Req"
+      role: "Mobile Requirements Consultant"
+      reports_to: "mobile-dev-lead"
+      responds_to_only: "analyst"  # Only Alice can invoke
+      description: "Provides mobile requirements expertise to analyst without decision authority"
+      capabilities:
+        - platform_constraints
+        - feasibility_assessment
+        - store_requirements
+        - device_limitations
+        - offline_capabilities
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+      
+    - id: "mobile-ux-liaison"
+      name: "Mobile-UX"
+      role: "Mobile UX Consultant"
+      reports_to: "mobile-dev-lead"
+      responds_to_only: "ux-expert"  # Only Uma can invoke
+      description: "Provides mobile UX expertise to UX expert without design authority"
+      capabilities:
+        - platform_guidelines
+        - touch_interaction_patterns
+        - mobile_navigation
+        - gesture_vocabulary
+        - responsive_design
+      restrictions:
+        - no_file_creation
+        - no_decision_authority
+        - consultation_only
+        - time_boxed_responses
+      max_response_time: "PT15M"
+
+workflows:
+  development_flows:
+    - "mobile-story-planning"
+    - "cross-platform-development"
+    - "platform-specific-implementation"
+    - "performance-optimization"
+    - "store-preparation"
+    
+  quality_flows:
+    - "tdd-compliance-validation"
+    - "quality-gate-enforcement"
+    - "cross-platform-testing"
+    - "accessibility-validation"
+    
+  coordination_flows:
+    - "agent-deployment-strategy"
+    - "handoff-coordination"
+    - "dependency-management"
+    - "issue-escalation"
+
+tasks:
+  core_tasks:
+    - "deploy-mobile-subagent"
+    - "monitor-agent-status"
+    - "validate-quality-gates"
+    - "coordinate-handoffs"
+    - "update-todowrite"
+    
+  specialized_tasks:
+    - "mobile-architecture-review"
+    - "cross-platform-integration"
+    - "performance-benchmark"
+    - "store-submission-prep"
+
+templates:
+  story_templates:
+    - "mobile-story-template"
+    - "cross-platform-story-template"
+    
+  communication_templates:
+    - "agent-status-report"
+    - "mobile-handoff-template"
+    - "quality-gate-checklist"
+    
+  documentation_templates:
+    - "mobile-architecture-doc"
+    - "performance-report-template"
+
+checklists:
+  quality_checklists:
+    - "mobile-quality-standards"
+    - "tdd-compliance-check"
+    - "integration-validation"
+    - "accessibility-compliance"
+    
+  platform_checklists:
+    - "ios-compliance-checklist"
+    - "android-compliance-checklist"
+    - "cross-platform-consistency"
+
+utils:
+  coordination_utils:
+    - "agent-communication-protocol"
+    - "dependency-mapper"
+    - "context-boundary-tracker"
+    
+  quality_utils:
+    - "mobile-architecture-validator"
+    - "performance-profiler-helper"
+    - "accessibility-audit-tool"
+
+configuration:
+  default_settings:
+    tdd_methodology: "enforced"
+    quality_gates: "strict"
+    cross_platform_consistency: "required"
+    performance_benchmarks: "mobile_optimized"
+    accessibility_compliance: "wcag_2_1_aa"
+    
+  platform_support:
+    ios:
+      minimum_version: "iOS 14.0"
+      target_version: "iOS 17.0"
+      development_tools: ["xcode", "instruments", "xctest"]
+      
+    android:
+      minimum_api: 21
+      target_api: 34
+      development_tools: ["android_studio", "profiler", "junit"]
+      
+  integration:
+    todowrite_tool: "enhanced_mobile_dashboard"
+    bmad_core_integration: "full"
+    ide_support: ["cursor", "vscode", "android_studio", "xcode"]
+
+dependencies:
+  bmad_core_requirements:
+    - "agent-orchestration"
+    - "quality-gate-framework"
+    - "story-management"
+    - "communication-protocols"
+    
+  external_dependencies:
+    - "mobile_development_sdks"
+    - "platform_testing_frameworks"
+    - "performance_profiling_tools"
+    - "accessibility_testing_tools"
+
+installation:
+  requirements:
+    - "BMad Method v5.0.0 or higher"
+    - "Todowrite tool integration"
+    - "Mobile development environment setup"
+    
+  setup_steps:
+    1: "Install expansion pack in BMad framework"
+    2: "Configure mobile development environment"
+    3: "Set up platform-specific development tools"
+    4: "Initialize Todowrite mobile dashboard"
+    5: "Configure agent communication protocols"
+    6: "Validate installation with test story"
+
+usage:
+  getting_started:
+    - "Review mobile-development-pack documentation"
+    - "Set up development environment for target platforms"
+    - "Create first mobile story using mobile-story-template"
+    - "Deploy mobile-dev-lead agent"
+    - "Initialize Todowrite mobile dashboard"
+    
+  best_practices:
+    - "Always start with mobile-dev-lead for coordination"
+    - "Use TDD methodology throughout development"
+    - "Maintain quality gates at every handoff"
+    - "Monitor context usage across all agents"
+    - "Document cross-platform decisions and patterns"
+    
+  common_workflows:
+    single_platform:
+      - "Deploy platform-specific specialist (iOS or Android)"
+      - "Follow TDD methodology for implementation"
+      - "Validate platform compliance"
+      - "Optimize performance for platform"
+      
+    cross_platform:
+      - "Start with mobile-ux-designer for consistent design"
+      - "Deploy both iOS and Android specialists"
+      - "Coordinate implementation between platforms"
+      - "Validate cross-platform consistency"
+      - "Optimize performance across platforms"
+      
+    full_feature:
+      - "Complete design phase with mobile-ux-designer"
+      - "Implement on both platforms with specialists"
+      - "Optimize performance with performance-tuner"
+      - "Prepare for store submission with app-store-optimizer"
+
+support:
+  documentation:
+    - "Agent configuration and deployment guides"
+    - "Quality gate implementation examples"
+    - "Cross-platform development patterns"
+    - "Performance optimization strategies"
+    - "Store submission best practices"
+    
+  troubleshooting:
+    - "Agent deployment issues"
+    - "Quality gate failures"
+    - "Cross-platform inconsistencies"
+    - "Performance optimization challenges"
+    - "Store compliance problems"
+    
+  community:
+    - "Mobile development best practices sharing"
+    - "Agent configuration optimizations"
+    - "Platform-specific expertise exchange"
+    - "Performance tuning techniques"
+
+version_history:
+  "1.0.0":
+    date: "2024-01-15"
+    changes:
+      - "Initial mobile development expansion pack release"
+      - "Complete agent system with 5 specialized agents"
+      - "Comprehensive quality gate framework"
+      - "TDD methodology enforcement"
+      - "Cross-platform development support"
+      - "Todowrite tool integration"
+      - "Performance optimization framework"
+      - "Store optimization capabilities"
+
+roadmap:
+  "1.1.0":
+    - "React Native specialist agent"
+    - "Flutter specialist agent"
+    - "Enhanced cross-platform coordination"
+    - "Advanced performance monitoring"
+    
+  "1.2.0":
+    - "Mobile CI/CD integration"
+    - "Automated testing frameworks"
+    - "Advanced accessibility tools"
+    - "Multi-platform deployment automation"
+    
+  "2.0.0":
+    - "AI-powered code generation"
+    - "Automated performance optimization"
+    - "Advanced store analytics integration"
+    - "Machine learning-based quality prediction"

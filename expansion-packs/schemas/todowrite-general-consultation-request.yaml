@@ -1,0 +1,152 @@
+schema:
+  name: "general_consultation_request"
+  version: "1.0.0"
+  description: "General consultation request from any core agent to expansion pack liaisons"
+  
+fields:
+  id:
+    type: "uuid"
+    required: true
+    auto_generate: true
+    
+  type:
+    type: "string"
+    required: true
+    default: "general_consultation_request"
+    
+  from_agent:
+    type: "string"
+    required: true
+    enum: ["architect", "analyst", "ux-expert", "po", "sm", "qa"]
+    description: "Core agent requesting consultation"
+    
+  to_expansion_pack:
+    type: "string"
+    required: true
+    enum: ["cloud-gcp", "mobile-development", "ai-ml", "data-platform", "security", "devops"]
+    description: "Target expansion pack"
+    
+  consultation_type:
+    type: "string"
+    required: true
+    enum: [
+      "architecture_review",
+      "requirements_validation",
+      "ux_guidelines",
+      "feasibility_assessment",
+      "process_optimization",
+      "technical_review",
+      "security_review",
+      "performance_assessment",
+      "best_practices_check",
+      "integration_verification",
+      "scalability_analysis"
+    ]
+    
+  story_reference:
+    type: "string"
+    required: false
+    description: "Story being worked on if applicable (e.g., '1.2')"
+    
+  context:
+    type: "object"
+    required: true
+    properties:
+      current_situation:
+        type: "string"
+        description: "Brief description of current state"
+      specific_concern:
+        type: "string"
+        description: "What specifically needs consultation"
+      constraints:
+        type: "array"
+        items:
+          type: "string"
+        description: "Any known constraints or requirements"
+      
+  questions:
+    type: "array"
+    required: true
+    items:
+      type: "string"
+    min_items: 1
+    max_items: 5
+    description: "Specific, answerable questions for the expansion pack"
+    
+  time_limit:
+    type: "duration"
+    required: true
+    default: "PT10M"  # 10 minutes default
+    max: "PT15M"     # 15 minutes max
+    
+  priority:
+    type: "string"
+    required: true
+    default: "normal"
+    enum: ["normal", "high", "urgent"]
+    
+  status:
+    type: "string"
+    required: true
+    default: "pending"
+    enum: ["pending", "in_progress", "completed", "timeout"]
+    
+  created_at:
+    type: "datetime"
+    required: true
+    auto_generate: true
+    
+  deadline:
+    type: "datetime"
+    required: true
+    auto_generate: "created_at + time_limit"
+
+indexes:
+  - fields: ["from_agent", "created_at"]
+  - fields: ["to_expansion_pack", "status"]
+  - fields: ["story_reference", "created_at"]
+
+validation_rules:
+  - rule: "only core agents can create requests"
+    condition: "from_agent in allowed_core_agents"
+  - rule: "questions must be specific and answerable"
+    condition: "all questions have clear scope"
+  - rule: "context must be minimal but sufficient"
+    condition: "context provides necessary info without oversharing"
+
+examples:
+  - description: "Alex requests architecture consultation from cloud-gcp"
+    data:
+      type: "general_consultation_request"
+      from_agent: "architect"
+      to_expansion_pack: "cloud-gcp"
+      consultation_type: "architecture_review"
+      story_reference: "1.2"
+      context:
+        current_situation: "Designing image processing pipeline"
+        specific_concern: "Choosing between Cloud Run and GKE"
+        constraints: ["10K images/hour", "cost-sensitive", "auto-scaling needed"]
+      questions:
+        - "What are the trade-offs between Cloud Run and GKE for image processing?"
+        - "Which option better supports auto-scaling for variable loads?"
+        - "What are the cost implications at our scale?"
+      time_limit: "PT10M"
+      priority: "high"
+      
+  - description: "Alice validates mobile requirements feasibility"
+    data:
+      type: "general_consultation_request"
+      from_agent: "analyst"
+      to_expansion_pack: "mobile-development"
+      consultation_type: "requirements_validation"
+      story_reference: "2.1"
+      context:
+        current_situation: "Defining offline sync requirements"
+        specific_concern: "Platform storage limitations"
+        constraints: ["Must work offline", "Sync when connected"]
+      questions:
+        - "What are iOS/Android storage limits for offline data?"
+        - "Are there platform-specific sync constraints?"
+        - "What's the recommended approach for conflict resolution?"
+      time_limit: "PT10M"
+      priority: "normal"

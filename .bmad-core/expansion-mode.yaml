@@ -1,0 +1,51 @@
+# BMAD Expansion Mode Configuration
+expansion_pack_mode:
+  type: "enhanced"  # Options: "traditional" | "enhanced"
+  selected_at: "2025-09-08"
+  rationale: "Prioritizing efficiency gains and parallel development capabilities"
+  
+  # Enhanced mode specific settings
+  enhanced_settings:
+    parallel_development: true
+    file_ownership_delegation: true
+    require_file_access_rules: true
+    enforce_domain_boundaries: true
+    todowrite_tracking: mandatory
+    integration_review: required
+    
+  # Security controls (apply in both modes)
+  security_controls:
+    audit_all_operations: true
+    prevent_core_modifications: true
+    validate_paths_before_write: true
+    excluded_global_paths:
+      - "*.md"  # No story/doc modifications
+      - ".bmad-core/**"  # No framework modifications
+      - "**/.git/**"  # No git internals
+      - "**/node_modules/**"  # No dependencies
+      
+  # Quality requirements
+  quality_gates:
+    require_tests: true
+    require_linting: true
+    require_code_review: true
+    integration_tests: mandatory
+    context7:
+      enforcement_level: "strict"
+      block_without_verification: true
+      validation_frequency: "every_task"
+      required_in:
+        - pattern_detection
+        - agent_delegation
+        - specialist_outputs
+    
+  # Mode switching
+  mode_switching:
+    allowed: false  # Once selected, stick with it
+    reason: "Prevents confusion and maintains consistency"
+    
+  # Fallback behavior
+  fallback:
+    on_permission_error: "log_and_block"
+    on_validation_failure: "prevent_operation"
+    default_mode_if_missing: "traditional"

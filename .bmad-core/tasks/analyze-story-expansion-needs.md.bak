@@ -1,0 +1,103 @@
+# Task: Analyze Story for Expansion Pack Needs
+
+## Overview
+This task helps James analyze a story to detect if specialized expansion packs should be activated.
+
+## When to Use
+- Automatically when a story is loaded
+- When *analyze-story command is run
+- Before beginning story development
+
+## Steps
+
+### 1. Load Story Content
+Read the current story file and extract:
+- Story description
+- All tasks and subtasks
+- Technical keywords
+- Dev notes
+
+### 2. Run Domain Detection
+For each registered expansion pack:
+```yaml
+analysis_process:
+  for_each_expansion:
+    - Extract keywords from story
+    - Match against primary_keywords
+    - Match against secondary_keywords
+    - Check regex patterns
+    - Calculate confidence score
+```
+
+### 3. Calculate Confidence Scores
+```yaml
+scoring:
+  primary_keyword_match: +15 points each
+  secondary_keyword_match: +5 points each
+  pattern_match: +20-30 points (varies by pattern)
+  context_boost: +10 if multiple related terms
+```
+
+### 4. Present Analysis Results
+If any expansion pack exceeds threshold:
+```markdown
+## 📊 Story Analysis Complete
+
+**Story**: [Story Title]
+
+### Detected Infrastructure Needs:
+
+**Cloud GCP** (Confidence: 85%)
+- Keywords found: terraform, cloud run, firestore, gcp
+- Pattern matches: "deploy to gcp", "setup cloud run"
+- Tasks requiring specialization:
+  - Task 1: Cloud Run deployment
+  - Task 2: Firestore configuration
+  - Task 5: Terraform modules
+
+### Recommendation:
+I recommend assembling the Cloud GCP team for this story.
+- **Leader**: Alex (Cloud GCP Lead)
+- **Specialists**: Chris, Sam, Sec, Terry
+- **Estimated tasks**: 5 of 6 tasks
+
+Would you like me to:
+1. Assemble Cloud GCP team (*assemble-team cloud-gcp)
+2. Proceed solo (traditional development)
+3. View detailed task analysis
+
+Select 1-3:
+```
+
+### 5. Handle User Response
+Based on selection:
+- **Option 1**: Activate expansion pack team
+- **Option 2**: Continue with solo development
+- **Option 3**: Show task-by-task breakdown
+
+## Success Criteria
+- [ ] All technical keywords extracted
+- [ ] Confidence scores calculated accurately
+- [ ] Clear recommendations provided
+- [ ] User given control over decision
+
+## Example Analysis
+
+### Input Story:
+"Deploy application to Google Cloud Platform using Cloud Run"
+
+### Analysis Output:
+```
+Keywords detected:
+- Primary: "google cloud platform", "cloud run"
+- Secondary: "deploy"
+- Pattern match: "deploy.*cloud"
+
+Confidence: 75% (exceeds 65% threshold)
+Recommendation: Activate Cloud GCP team
+```
+
+## Integration Notes
+- This task integrates with dev.md orchestration
+- Results feed into delegation workflow
+- Updates TodoWrite with decisions made

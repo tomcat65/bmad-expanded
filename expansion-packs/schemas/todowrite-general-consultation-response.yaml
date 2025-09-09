@@ -1,0 +1,234 @@
+schema:
+  name: "general_consultation_response"
+  version: "1.0.0"
+  description: "Expansion pack liaison response to general consultation request"
+  
+fields:
+  id:
+    type: "uuid"
+    required: true
+    auto_generate: true
+    
+  type:
+    type: "string"
+    required: true
+    default: "general_consultation_response"
+    
+  request_id:
+    type: "uuid"
+    required: true
+    description: "Reference to consultation request"
+    
+  from_liaison:
+    type: "string"
+    required: true
+    description: "Liaison agent ID responding"
+    pattern: ".*-(architecture|analysis|ux|product|process|qa)-liaison$"
+    
+  to_agent:
+    type: "string"
+    required: true
+    enum: ["architect", "analyst", "ux-expert", "po", "sm", "qa"]
+    description: "Core agent receiving response"
+    
+  consultation_area:
+    type: "string"
+    required: true
+    description: "Specific area of consultation"
+    
+  analysis:
+    type: "object"
+    required: true
+    properties:
+      summary:
+        type: "string"
+        required: true
+        max_length: 500
+        description: "Executive summary of findings"
+        
+      detailed_findings:
+        type: "array"
+        required: true
+        items:
+          type: "object"
+          properties:
+            category:
+              type: "string"
+              enum: ["pattern", "constraint", "risk", "opportunity", "recommendation"]
+            title:
+              type: "string"
+            description:
+              type: "string"
+            impact:
+              type: "string"
+              enum: ["critical", "high", "medium", "low"]
+            evidence:
+              type: "string"
+              
+  recommendations:
+    type: "array"
+    required: true
+    items:
+      type: "object"
+      properties:
+        priority:
+          type: "string"
+          enum: ["must_have", "should_have", "nice_to_have", "future_consideration"]
+        recommendation:
+          type: "string"
+        rationale:
+          type: "string"
+        trade_offs:
+          type: "string"
+          
+  constraints_identified:
+    type: "array"
+    required: false
+    items:
+      type: "object"
+      properties:
+        type:
+          type: "string"
+          enum: ["hard_limit", "soft_limit", "best_practice"]
+        constraint:
+          type: "string"
+        workaround:
+          type: "string"
+          required: false
+          
+  alternatives:
+    type: "array"
+    required: false
+    items:
+      type: "object"
+      properties:
+        option:
+          type: "string"
+        pros:
+          type: "array"
+          items:
+            type: "string"
+        cons:
+          type: "array"
+          items:
+            type: "string"
+        suitability:
+          type: "string"
+          enum: ["excellent", "good", "acceptable", "poor"]
+          
+  context7_references:
+    type: "array"
+    required: false
+    items:
+      type: "object"
+      properties:
+        library:
+          type: "string"
+        version:
+          type: "string"
+        relevance:
+          type: "string"
+          
+  response_time:
+    type: "duration"
+    required: true
+    auto_generate: "now() - request.created_at"
+    
+  status:
+    type: "string"
+    required: true
+    default: "completed"
+    enum: ["completed", "partial", "unable_to_assess"]
+    
+  created_at:
+    type: "datetime"
+    required: true
+    auto_generate: true
+
+relationships:
+  request:
+    type: "belongs_to"
+    model: "general_consultation_request"
+    foreign_key: "request_id"
+
+validation_rules:
+  - rule: "from_liaison must match liaison pattern"
+    condition: "from_liaison matches liaison ID pattern"
+  - rule: "response must address all questions in request"
+    condition: "analysis covers all requested areas"
+  - rule: "no file paths or creation directives allowed"
+    condition: "response contains no file operations"
+  - rule: "must complete within request time_limit"
+    condition: "response_time <= request.time_limit"
+
+examples:
+  - description: "Cloud GCP architecture liaison responds to Alex"
+    data:
+      type: "general_consultation_response"
+      request_id: "req-123-uuid"
+      from_liaison: "cloud-gcp-architecture-liaison"
+      to_agent: "architect"
+      consultation_area: "Image Processing Pipeline Architecture"
+      analysis:
+        summary: "For 10K images/hour, Cloud Run offers better cost-efficiency than GKE with acceptable trade-offs"
+        detailed_findings:
+          - category: "pattern"
+            title: "Event-Driven Serverless"
+            description: "Cloud Run with Pub/Sub triggers provides automatic scaling"
+            impact: "high"
+            evidence: "Google's own image processing reference architecture"
+          - category: "constraint"
+            title: "Processing Time Limit"
+            description: "Cloud Run has 60-minute timeout for HTTP requests"
+            impact: "medium"
+            evidence: "Platform documentation"
+      recommendations:
+        - priority: "must_have"
+          recommendation: "Use Cloud Run for image processing workers"
+          rationale: "Cost-effective, auto-scaling, minimal operational overhead"
+          trade_offs: "Cold starts may add 1-2 seconds to first requests"
+        - priority: "should_have"
+          recommendation: "Implement Cloud Tasks for retry handling"
+          rationale: "Robust error handling for failed processing jobs"
+          trade_offs: "Additional complexity in job tracking"
+      constraints_identified:
+        - type: "hard_limit"
+          constraint: "60-minute processing timeout"
+          workaround: "Break large images into chunks"
+        - type: "soft_limit"
+          constraint: "Cold start latency"
+          workaround: "Keep minimum instances warm"
+      alternatives:
+        - option: "GKE with GPU nodes"
+          pros: ["No timeout limits", "GPU acceleration", "More control"]
+          cons: ["3x higher base cost", "Operational overhead", "Over-provisioning risk"]
+          suitability: "acceptable"
+      context7_references:
+        - library: "/google/cloud-docs"
+          version: "2024.1"
+          relevance: "Cloud Run best practices"
+      response_time: "PT7M30S"
+      status: "completed"
+      
+  - description: "Mobile UX liaison responds to Uma"
+    data:
+      type: "general_consultation_response"
+      request_id: "req-456-uuid"
+      from_liaison: "mobile-ux-liaison"
+      to_agent: "ux-expert"
+      consultation_area: "Mobile Navigation Patterns"
+      analysis:
+        summary: "Platform-specific navigation patterns are critical for user acceptance"
+        detailed_findings:
+          - category: "pattern"
+            title: "iOS Tab Bar vs Android Bottom Navigation"
+            description: "Different platforms have distinct navigation expectations"
+            impact: "critical"
+            evidence: "Platform Human Interface Guidelines"
+      recommendations:
+        - priority: "must_have"
+          recommendation: "Implement platform-specific navigation"
+          rationale: "Users expect native patterns"
+          trade_offs: "Requires separate implementations"
+      response_time: "PT5M"
+      status: "completed"

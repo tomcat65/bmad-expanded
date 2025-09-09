@@ -1,0 +1,156 @@
+# BMAD Expansion Pack Detection Patterns
+# This file enables automatic domain detection for intelligent agent enhancement
+
+detection_patterns:
+  cloud-gcp:
+    keywords: 
+      primary: [gcp, "google cloud", firestore, "cloud run", terraform, gke, bigquery, pubsub, "cloud functions"]
+      secondary: [gcs, "cloud storage", dataflow, spanner, "cloud sql", "app engine", "cloud build"]
+    file_patterns: 
+      - "*.tf"
+      - "terraform/"
+      - "gcp/"
+      - ".gcloudignore"
+      - "app.yaml"
+      - "cloudbuild.yaml"
+    code_patterns: 
+      - "from google.cloud"
+      - "gcloud"
+      - "@google-cloud/"
+      - "resource \"google_"
+      - "googleapis.com"
+    confidence_threshold: 65
+    
+  mobile-development:
+    keywords:
+      primary: [ios, android, "react native", flutter, xcode, gradle, expo, "native app"]
+      secondary: [navigation, "deep linking", "push notifications", "app store", fastlane, eas]
+    file_patterns: 
+      - "ios/"
+      - "android/"
+      - "*.xcodeproj"
+      - "*.xcworkspace"
+      - "*.gradle"
+      - "app.json"
+      - "eas.json"
+      - "metro.config.js"
+    code_patterns: 
+      - "import { Platform }"
+      - "react-native"
+      - "flutter/"
+      - "UIKit"
+      - "androidx"
+      - "React.Native"
+    confidence_threshold: 70
+    
+  infrastructure:
+    keywords:
+      primary: [kubernetes, docker, helm, terraform, ansible, "ci/cd", devops, "github actions"]
+      secondary: [monitoring, prometheus, grafana, logging, elk, datadog, "new relic"]
+    file_patterns: 
+      - "Dockerfile"
+      - "docker-compose.yml"
+      - "*.yaml"
+      - "*.yml"
+      - ".gitlab-ci.yml"
+      - "Jenkinsfile"
+      - ".github/workflows/"
+    code_patterns: 
+      - "apiVersion:"
+      - "kind:"
+      - "FROM"
+      - "EXPOSE"
+      - "terraform {"
+      - "ansible-playbook"
+    confidence_threshold: 60
+    
+  ux-shadcn:
+    keywords:
+      primary: [shadcn, "radix ui", "component library", "design system", tailwind]
+      secondary: [components, ui, accessibility, "dark mode", theming]
+    file_patterns:
+      - "components/ui/"
+      - "shadcn.config"
+      - "tailwind.config"
+      - "components.json"
+    code_patterns:
+      - "import { Button } from \"@/components/ui"
+      - "cn("
+      - "radix-ui"
+      - "class-variance-authority"
+    confidence_threshold: 75
+    
+  blockchain:
+    keywords:
+      primary: [ethereum, web3, "smart contract", solidity, hardhat, truffle, foundry]
+      secondary: [nft, defi, metamask, "wallet connect", ethers, wagmi]
+    file_patterns:
+      - "*.sol"
+      - "contracts/"
+      - "hardhat.config"
+      - "truffle-config"
+      - "foundry.toml"
+    code_patterns:
+      - "pragma solidity"
+      - "import \"@openzeppelin"
+      - "ethers."
+      - "web3."
+      - "contract "
+    confidence_threshold: 65
+    
+  data-science:
+    keywords:
+      primary: [machine learning, "data science", tensorflow, pytorch, pandas, numpy, jupyter]
+      secondary: [sklearn, model, training, dataset, visualization, matplotlib]
+    file_patterns:
+      - "*.ipynb"
+      - "*.py"
+      - "models/"
+      - "notebooks/"
+      - "data/"
+    code_patterns:
+      - "import pandas"
+      - "import numpy"
+      - "import tensorflow"
+      - "import torch"
+      - "from sklearn"
+    confidence_threshold: 70
+    
+  game-development:
+    keywords:
+      primary: [unity, unreal, godot, "game engine", gameplay, "level design"]
+      secondary: [physics, rendering, "game loop", assets, sprites, "3d models"]
+    file_patterns:
+      - "*.unity"
+      - "*.uproject"
+      - "*.godot"
+      - "Assets/"
+      - "Scripts/"
+    code_patterns:
+      - "UnityEngine"
+      - "Unreal."
+      - "extends Node"
+      - "GameObject"
+      - "Update()"
+    confidence_threshold: 75
+
+# Detection rules configuration
+detection_config:
+  # How to calculate confidence scores
+  scoring:
+    primary_keyword_weight: 10
+    secondary_keyword_weight: 5
+    file_pattern_weight: 15
+    code_pattern_weight: 20
+    
+  # Multi-domain detection
+  multi_domain:
+    enabled: true
+    max_domains: 3
+    min_confidence_for_secondary: 50
+    
+  # Pattern learning (future enhancement)
+  learning:
+    enabled: false
+    feedback_threshold: 10
+    auto_adjust_confidence: false

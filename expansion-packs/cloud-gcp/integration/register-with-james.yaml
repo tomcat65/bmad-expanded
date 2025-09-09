@@ -1,0 +1,158 @@
+# Cloud GCP Integration with James
+# This file registers the expansion pack with the core dev agent
+
+registration:
+  expansion_id: "cloud-gcp"
+  expansion_name: "Cloud GCP Infrastructure"
+  leader_id: "cloud-gcp-lead"
+  leader_name: "Alex"
+  
+domain_detection:
+  keywords:
+    primary:
+      - "gcp"
+      - "google cloud"
+      - "terraform" 
+      - "cloud run"
+      - "firestore"
+      - "gke"
+      - "cloud storage"
+      - "google kubernetes"
+    secondary:
+      - "deploy"
+      - "infrastructure"
+      - "cloud"
+      - "kubernetes"
+      - "serverless"
+      - "container"
+      
+  patterns:
+    - pattern: "deploy.*to.*gcp"
+      confidence_boost: 20
+    - pattern: "setup.*cloud run"
+      confidence_boost: 25
+    - pattern: "configure.*firestore"
+      confidence_boost: 25
+    - pattern: "create.*gcp.*infrastructure"
+      confidence_boost: 30
+    - pattern: "implement.*cloud storage"
+      confidence_boost: 20
+    - pattern: "setup.*google.*cloud"
+      confidence_boost: 25
+    - pattern: "terraform.*gcp"
+      confidence_boost: 30
+      
+  confidence_threshold: 65
+  
+james_integration:
+  commands:
+    analyze: "*analyze-story"
+    assemble: "*assemble-team cloud-gcp"
+    delegate: "*delegate-gcp-tasks"
+    status: "*check-gcp-status"
+    consolidate: "*consolidate-gcp-outputs"
+    
+  context_sharing:
+    to_leader:
+      - "story_id"
+      - "infrastructure_requirements"
+      - "integration_points"
+      - "deadlines"
+      - "constraints"
+    from_leader:
+      - "task_assignments"
+      - "progress_updates"
+      - "blockers"
+      - "outputs"
+      
+todowrite_integration:
+  task_types:
+    - type: "expansion_delegation"
+      fields:
+        - "delegation_id"
+        - "from_agent"
+        - "to_agent"
+        - "tasks"
+        - "context"
+        
+    - type: "specialist_assignment"
+      fields:
+        - "assignment_id"
+        - "specialist_id"
+        - "task_details"
+        - "dependencies"
+        
+    - type: "progress_update"
+      fields:
+        - "update_id"
+        - "task_id"
+        - "status"
+        - "percentage"
+        - "outputs"
+        
+specialists:
+  - id: "gcp-compute-specialist"
+    name: "Chris"
+    expertise: ["cloud-run", "gke", "compute-engine"]
+    
+  - id: "gcp-storage-specialist"
+    name: "Sam"
+    expertise: ["cloud-storage", "firestore", "cloud-sql"]
+    
+  - id: "gcp-security-specialist"
+    name: "Sec"
+    expertise: ["iam", "secret-manager", "vpc"]
+    
+  - id: "gcp-terraform-specialist"
+    name: "Terry"
+    expertise: ["terraform", "infrastructure-as-code"]
+
+context7_configuration:
+  auto_check: true
+  libraries:
+    gcp_docs:
+      id: "/google/cloud-docs"
+      auto_update: true
+      
+    terraform_gcp:
+      id: "/terraform/google-provider"
+      version_tracking: true
+      
+    firebase:
+      id: "/google/firebase-docs"
+      services: ["firestore", "auth", "hosting"]
+      
+    gke:
+      id: "/kubernetes/gke-docs"
+      include_best_practices: true
+      
+orchestration_rules:
+  task_distribution:
+    - if: "task contains ['cloud run', 'container', 'serverless']"
+      assign_to: "gcp-compute-specialist"
+      
+    - if: "task contains ['firestore', 'storage', 'database', 'cdn']"
+      assign_to: "gcp-storage-specialist"
+      
+    - if: "task contains ['iam', 'security', 'secrets', 'vpc']"
+      assign_to: "gcp-security-specialist"
+      
+    - if: "task contains ['terraform', 'infrastructure', 'iac']"
+      assign_to: "gcp-terraform-specialist"
+      
+  coordination:
+    parallel_allowed: true
+    dependency_resolution: "automatic"
+    conflict_resolution: "leader_mediated"
+    
+validation:
+  pre_delegation:
+    - "Verify GCP project exists"
+    - "Check required APIs enabled"
+    - "Validate credentials available"
+    
+  post_completion:
+    - "All terraform validates"
+    - "Security scan passed"
+    - "Documentation complete"
+    - "Integration tested"

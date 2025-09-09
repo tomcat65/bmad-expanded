@@ -1,0 +1,101 @@
+# Mobile Development File Access Rules
+file_access_config:
+  expansion_pack: mobile-development
+  version: "2.0"
+  
+  allowed_paths:
+    - "ios/**"
+    - "android/**"
+    - "src/components/**"  # UI components only
+    - "src/screens/**"     # Screen components
+    - "src/navigation/**"  # Navigation config
+    - "src/utils/mobile/**"  # Mobile-specific utilities
+    - "assets/**"          # Images, fonts, etc.
+    - "fastlane/**"        # Build automation
+    - "eas.json"           # Expo build config
+    - "app.json"           # App configuration
+    - "metro.config.js"    # Metro bundler config
+    
+  excluded_paths:
+    - "*.md"               # No documentation files
+    - "src/core/**"        # Core business logic
+    - "src/services/**"    # Core services
+    - "src/api/**"         # API integration (James handles)
+    - ".bmad-core/**"      # BMAD files
+    - "package-lock.json"  # Lock files need review
+    - "yarn.lock"          # Lock files need review
+    
+  operations:
+    create: true
+    modify: true
+    delete: requires_approval
+    
+  platform_specific:
+    ios:
+      allowed:
+        - "ios/**"
+        - "*.xcodeproj/**"
+        - "*.xcworkspace/**"
+      build_requirements:
+        - "Must test on iOS 14+"
+        - "Include iPad support"
+        - "Handle notch/dynamic island"
+        
+    android:
+      allowed:
+        - "android/**"
+        - "*.gradle"
+      build_requirements:
+        - "Min SDK 26 (Android 8.0)"
+        - "Target latest stable SDK"
+        - "Support both phones and tablets"
+        
+  specialist_permissions:
+    ios-specialist:
+      focus_paths: ["ios/**", "src/components/ios/**"]
+      can_modify_native: true
+      
+    android-specialist:
+      focus_paths: ["android/**", "src/components/android/**"]
+      can_modify_native: true
+      
+    mobile-ux-designer:
+      focus_paths: ["src/components/**", "src/screens/**", "assets/**"]
+      can_create_components: true
+      
+    performance-tuner:
+      focus_paths: ["src/utils/mobile/**", "metro.config.js"]
+      can_optimize: true
+      
+    app-store-optimizer:
+      focus_paths: ["fastlane/**", "assets/store/**"]
+      can_configure_builds: true
+      
+  quality_requirements:
+    components:
+      - Must be responsive to different screen sizes
+      - Must handle both orientations (unless locked)
+      - Must follow platform design guidelines
+      - Must include accessibility props
+      
+    performance:
+      - Components must render at 60fps
+      - Images must be optimized
+      - Lazy loading for heavy components
+      - Memory leak prevention
+      
+    testing:
+      - Unit tests for utilities
+      - Component tests with Testing Library
+      - Platform-specific tests where needed
+      
+  integration_points:
+    with_api:
+      - API calls remain in src/services (James's domain)
+      - Components receive data via props/context
+      - Error handling coordinated with core
+      
+    with_state:
+      - State management in src/store (James's domain)
+      - Components connect via hooks/HOCs
+      - No direct API calls from components

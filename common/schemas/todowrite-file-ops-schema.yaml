@@ -1,0 +1,145 @@
+# TodoWrite Enhanced Schema for File Operations
+
+## Schema Version 2.0 - With File Operation Tracking
+
+```yaml
+todowrite_schema:
+  version: "2.0"
+  task:
+    id: string # e.g., "1.2.3"
+    title: string
+    description: string
+    assigned_to: string # agent-id
+    status: enum [pending, in_progress, completed, blocked]
+    story_id: string # e.g., "1.2"
+    
+    # NEW: File ownership and operations
+    file_operations:
+      allowed_paths: array<string>
+      excluded_paths: array<string>
+      
+    files_to_modify:
+      - path: string
+        operation: enum [create, modify, delete]
+        owner: string # agent-id who owns this file
+        reason: string # why this file needs modification
+        
+    # Tracking implementation
+    files_modified:
+      - path: string
+        operation: enum [created, modified, deleted]
+        status: enum [success, failed, pending_review]
+        modified_by: string # agent-id
+        timestamp: datetime
+        tests_added: array<string> # related test files
+        git_commit: string # commit hash if applicable
+        
+    # Dependencies and integration
+    dependencies:
+      - task_id: string
+        type: enum [blocks, requires, related]
+        
+    integration:
+      merge_required: boolean
+      conflicts_expected: array<string> # file paths
+      review_by: string # usually "james"
+      
+  # Delegation from James
+  delegation:
+    from: "james"
+    to: string # expansion-pack-lead
+    delegated_at: datetime
+    parallel_work:
+      - domain: string
+        agent: string
+        files_owned: array<string>
+    
+  # Consolidation by James  
+  consolidation:
+    status: enum [pending, in_progress, completed]
+    reviews:
+      - file: string
+        reviewed_by: "james"
+        status: enum [approved, changes_requested, rejected]
+        comments: string
+    integration_commit: string
+    
+  # Quality gates
+  quality_checks:
+    linting: 
+      status: enum [passed, failed, skipped]
+      files_checked: array<string>
+    tests:
+      status: enum [passed, failed, pending]
+      coverage_delta: number
+    security:
+      status: enum [passed, failed, not_required]
+      
+## Example Usage
+
+### 1. James Delegates Infrastructure Task
+```yaml
+task:
+  id: "1.2-infra"
+  title: "Set up GCP infrastructure"
+  assigned_to: "cloud-gcp-lead"
+  status: "in_progress"
+  
+  file_operations:
+    allowed_paths:
+      - "terraform/**"
+      - "deploy/**"
+      - ".github/workflows/**"
+    excluded_paths:
+      - "src/core/**"
+      - "*.md"
+      
+  files_to_modify:
+    - path: "terraform/main.tf"
+      operation: "create"
+      owner: "gcp-terraform"
+      reason: "Define GCP infrastructure"
+    - path: "terraform/variables.tf"
+      operation: "create"
+      owner: "gcp-terraform"
+      reason: "Infrastructure variables"
+```
+
+### 2. Specialist Updates Progress
+```yaml
+files_modified:
+  - path: "terraform/main.tf"
+    operation: "created"
+    status: "success"
+    modified_by: "gcp-terraform"
+    timestamp: "2025-09-08T18:30:00Z"
+    tests_added: ["terraform/validate.sh"]
+    git_commit: "abc123"
+```
+
+### 3. James Reviews Integration
+```yaml
+consolidation:
+  status: "completed"
+  reviews:
+    - file: "terraform/main.tf"
+      reviewed_by: "james"
+      status: "approved"
+      comments: "Well structured, follows IaC best practices"
+  integration_commit: "def456"
+```
+
+## Benefits
+
+1. **Clear Ownership**: Every file has an assigned owner
+2. **Audit Trail**: Complete history of who modified what
+3. **Parallel Work**: Multiple agents can work on different files
+4. **Quality Control**: Built-in review and testing gates
+5. **Conflict Prevention**: Exclusive file ownership prevents conflicts
+
+## Integration Points
+
+- **With Git**: Tracks commits for version control
+- **With Testing**: Links modified files to their tests
+- **With CI/CD**: Quality checks before integration
+- **With James**: Clear consolidation workflow

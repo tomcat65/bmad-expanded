@@ -1,0 +1,128 @@
+# Mobile Development Expansion Pack Registration
+# This file registers the mobile development expansion pack with James (dev agent)
+
+registration:
+  pack_name: "mobile-development"
+  version: "1.0.0"
+  description: "Comprehensive mobile development with iOS, Android, and cross-platform specialists"
+  
+  orchestration_entry:
+    leader: "mobile-dev-lead"
+    activation_phrase: "*assemble-team mobile-development"
+    reports_to: "dev"
+    
+  detection_rules:
+    keywords:
+      primary: 
+        - "ios"
+        - "android" 
+        - "mobile"
+        - "app"
+        - "react native"
+        - "flutter"
+        - "swift"
+        - "kotlin"
+      secondary: 
+        - "responsive"
+        - "touch"
+        - "gesture"
+        - "notification"
+        - "app store"
+        - "play store"
+        - "mobile ui"
+        - "mobile ux"
+    
+    patterns:
+      - pattern: "implement.*mobile.*app"
+        confidence: 90
+      - pattern: "develop.*ios.*feature"
+        confidence: 95
+      - pattern: "build.*android.*interface"
+        confidence: 95
+      - pattern: "create.*react.*native"
+        confidence: 90
+      - pattern: "flutter.*implementation"
+        confidence: 90
+      - pattern: "mobile.*optimization"
+        confidence: 85
+      - pattern: "app.*store.*submission"
+        confidence: 85
+      - pattern: "mobile.*performance"
+        confidence: 80
+      - pattern: "cross.*platform.*mobile"
+        confidence: 88
+        
+    min_confidence: 65
+    
+  context7_requirements:
+    mandatory: true
+    libraries:
+      ios:
+        - id: "/apple/ios"
+        - id: "/apple/swift"
+        - id: "/apple/swiftui"
+        - id: "/apple/xcode"
+      android:
+        - id: "/google/android"
+        - id: "/jetbrains/kotlin"
+        - id: "/google/material-design"
+        - id: "/android/jetpack-compose"
+      cross_platform:
+        - id: "/react/react-native"
+        - id: "/flutter/flutter"
+        - id: "/expo/expo"
+      performance:
+        - id: "/mobile/performance"
+        - id: "/mobile/optimization"
+      
+  delegation_protocol:
+    task_analysis:
+      ios_native:
+        keywords: ["ios", "swift", "xcode", "apple", "iphone", "ipad"]
+        assign_to: "ios-specialist"
+      android_native:
+        keywords: ["android", "kotlin", "java", "google play", "material design"]
+        assign_to: "android-specialist"
+      cross_platform_ui:
+        keywords: ["ui", "ux", "design", "interface", "user experience", "mockup"]
+        assign_to: "mobile-ux-designer"
+      performance:
+        keywords: ["performance", "optimization", "speed", "memory", "battery"]
+        assign_to: "performance-tuner"
+      store_prep:
+        keywords: ["store", "submission", "aso", "app store", "play store", "publish"]
+        assign_to: "app-store-optimizer"
+    
+    context_rules:
+      provide_minimal: true
+      include_only:
+        - task_description
+        - acceptance_criteria
+        - technical_constraints
+        - integration_points
+      exclude:
+        - full_story_context
+        - unrelated_features
+        - other_platform_details
+        
+  todowrite_integration:
+    dashboard: "mobile-development"
+    tracking_enabled: true
+    real_time_updates: true
+    sections:
+      - specialist_status
+      - task_progress
+      - quality_gates
+      - blockers
+      - handoff_queue
+      
+  quality_standards:
+    code_coverage: 80
+    performance_benchmarks:
+      app_startup: "< 2 seconds"
+      screen_transition: "< 300ms"
+      memory_usage: "< 150MB baseline"
+    accessibility: "WCAG 2.1 AA"
+    platform_compliance:
+      ios: "Apple HIG compliant"
+      android: "Material Design compliant"

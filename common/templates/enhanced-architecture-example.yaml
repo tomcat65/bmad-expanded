@@ -1,0 +1,154 @@
+# Domain-Aware Template Enhancement Example
+# Shows how BMAD templates can leverage pattern detection
+
+template:
+  id: enhanced-architecture-template
+  name: Domain-Aware Architecture Template
+  version: "2.1"
+  description: "Architecture template with automatic domain detection and enhancement"
+
+# Pattern detection integration
+pattern_detection:
+  enabled: true
+  config:
+    source: "common/patterns/expansion-detection.yaml"
+    utility: "common/utils/pattern-detection.md"
+    min_confidence: 60
+
+sections:
+  # Standard sections remain unchanged
+  - id: introduction
+    title: Introduction
+    content: |
+      Standard introduction content...
+
+  # NEW: Domain-specific architecture section
+  - id: domain-architecture
+    title: Domain-Specific Architecture
+    condition: "pattern_detected"
+    instruction: |
+      [[LLM: Domain Architecture Injection
+      1. Execute pattern detection using common/utils/pattern-detection.md
+      2. For each detected domain with confidence > threshold:
+         - Load domain-specific architecture patterns
+         - Apply Context7 best practices
+         - Include integration considerations
+      3. Structure output by domain
+      ]]
+    
+    dynamic_content:
+      cloud-gcp: |
+        ## Google Cloud Platform Architecture
+        
+        ### Infrastructure Components
+        Based on detected GCP usage, implementing:
+        
+        #### Compute Strategy
+        - **Cloud Run**: For stateless microservices
+          - Auto-scaling: 0-1000 instances
+          - Cold start optimization: <2s
+          - Regional redundancy
+          
+        - **GKE**: For stateful/complex workloads
+          - Cluster autoscaling
+          - Workload identity
+          - Istio service mesh (optional)
+        
+        #### Data Architecture
+        - **Firestore**: Primary datastore
+          - Collections: [Define based on PRD]
+          - Offline sync for mobile clients
+          - Security rules per collection
+          
+        - **Cloud Storage**: Object storage
+          - Buckets: media, backups, exports
+          - Lifecycle policies
+          - CDN integration via Cloud CDN
+        
+        #### Networking & Security
+        - **Cloud Armor**: DDoS protection
+        - **IAM**: Least privilege access
+        - **Secret Manager**: Credential storage
+        
+        [Reference: Context7 GCP Best Practices]
+        
+      mobile-development: |
+        ## Mobile Application Architecture
+        
+        ### Platform Strategy
+        Based on detected mobile development patterns:
+        
+        #### Framework Selection
+        - **React Native** (if detected):
+          - Version: 0.72+
+          - Navigation: React Navigation v6
+          - State: Redux Toolkit + RTK Query
+          
+        - **Flutter** (if detected):
+          - Version: 3.10+
+          - State: Riverpod 2.0
+          - Navigation: go_router
+        
+        #### Cross-Platform Considerations
+        - **Shared Business Logic**: 85%+ code reuse
+        - **Platform-Specific UI**: Native feel
+        - **Native Modules**: Camera, biometrics, etc.
+        
+        #### Mobile-Specific Patterns
+        - **Offline-First Architecture**:
+          - Local SQLite/Realm database
+          - Sync queue for API calls
+          - Conflict resolution strategy
+          
+        - **Performance Optimization**:
+          - Lazy loading
+          - Image caching
+          - Bundle splitting
+          
+        [Reference: Context7 Mobile Architecture]
+        
+      infrastructure: |
+        ## DevOps & Infrastructure Architecture
+        
+        ### CI/CD Pipeline
+        - **Source Control**: Git with GitFlow
+        - **Build System**: 
+          - GitHub Actions / GitLab CI
+          - Docker-based builds
+          - Parallel test execution
+          
+        ### Container Strategy
+        - **Base Images**: Alpine Linux
+        - **Multi-stage Builds**: Optimize size
+        - **Registry**: Private registry
+        
+        ### Orchestration
+        - **Kubernetes**: If complex microservices
+        - **Docker Compose**: For simple deployments
+        
+        [Reference: Context7 DevOps Patterns]
+
+# Usage instructions for template users
+usage_notes:
+  - This template automatically detects project domains
+  - Domain sections only appear if patterns are detected
+  - Manual override available via template parameters
+  - All domain content references Context7 documentation
+
+# Template parameters
+parameters:
+  force_domains:
+    type: array
+    description: "Manually specify domains to include"
+    required: false
+    
+  exclude_domains:
+    type: array
+    description: "Domains to exclude even if detected"
+    required: false
+    
+  min_confidence_override:
+    type: integer
+    description: "Override minimum confidence threshold"
+    required: false
+    default: 60

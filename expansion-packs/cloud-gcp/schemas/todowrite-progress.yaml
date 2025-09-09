@@ -1,0 +1,260 @@
+# TodoWrite Schema: Specialist Progress Tracking
+# This schema tracks progress updates from expansion pack specialists
+
+schema:
+  name: "specialist_progress"
+  version: "1.0.0"
+  description: "Tracks progress updates from expansion pack specialists"
+  
+fields:
+  id:
+    type: "uuid"
+    description: "Unique identifier for this progress update"
+    required: true
+    auto_generate: true
+    
+  type:
+    type: "string"
+    description: "Type of progress entry"
+    required: true
+    default: "specialist_progress"
+    enum: ["specialist_progress"]
+    
+  delegation_id:
+    type: "uuid"
+    description: "Reference to parent delegation"
+    required: true
+    foreign_key: "expansion_delegation.id"
+    
+  specialist_id:
+    type: "string"
+    description: "ID of the specialist reporting progress"
+    required: true
+    enum: [
+      "gcp-compute-specialist",
+      "gcp-storage-specialist", 
+      "gcp-security-specialist",
+      "gcp-terraform-specialist"
+    ]
+    
+  specialist_name:
+    type: "string"
+    description: "Human-readable name of specialist"
+    required: true
+    
+  task_id:
+    type: "string"
+    description: "Story task ID being worked on"
+    required: true
+    
+  task_description:
+    type: "string"
+    description: "Brief description of the task"
+    required: true
+    
+  status:
+    type: "string"
+    description: "Current status of the task"
+    required: true
+    enum: [
+      "received",
+      "analyzing",
+      "in_progress",
+      "testing",
+      "completed",
+      "blocked",
+      "failed"
+    ]
+    
+  progress_percentage:
+    type: "integer"
+    description: "Completion percentage (0-100)"
+    required: true
+    min: 0
+    max: 100
+    default: 0
+    
+  details:
+    type: "object"
+    description: "Detailed progress information"
+    properties:
+      current_action:
+        type: "string"
+        description: "What specialist is currently doing"
+      completed_steps:
+        type: "array"
+        items:
+          type: "string"
+      remaining_steps:
+        type: "array"  
+        items:
+          type: "string"
+      estimated_completion:
+        type: "datetime"
+        description: "When specialist expects to complete"
+        
+  outputs:
+    type: "array"
+    description: "Files or resources created"
+    items:
+      type: "object"
+      properties:
+        type:
+          type: "string"
+          enum: ["terraform", "config", "script", "documentation"]
+        path:
+          type: "string"
+          description: "File path relative to project"
+        description:
+          type: "string"
+        ready:
+          type: "boolean"
+          default: false
+          
+  integration_notes:
+    type: "object"
+    description: "Notes for integration with other components"
+    properties:
+      dependencies_on:
+        type: "array"
+        description: "What this depends on"
+        items:
+          type: "string"
+      provides_to:
+        type: "array"
+        description: "What this provides to others"
+        items:
+          type: "string"
+      connection_details:
+        type: "object"
+        description: "URLs, IDs, etc. needed by others"
+        
+  blockers:
+    type: "array"
+    description: "Current blockers preventing progress"
+    items:
+      type: "object"
+      properties:
+        type:
+          type: "string"
+          enum: ["technical", "permission", "dependency", "information"]
+        description:
+          type: "string"
+        blocking_agent:
+          type: "string"
+          description: "Who can unblock this"
+        severity:
+          type: "string"
+          enum: ["low", "medium", "high", "critical"]
+          
+  context7_refs:
+    type: "array"
+    description: "Context7 documentation checked"
+    items:
+      type: "object"
+      properties:
+        library:
+          type: "string"
+          description: "Context7 library ID"
+        query:
+          type: "string"
+          description: "What was searched"
+        version:
+          type: "string"
+          description: "Documentation version used"
+        findings:
+          type: "string"
+          description: "Relevant findings"
+          
+  created_at:
+    type: "datetime"
+    description: "When progress update was created"
+    required: true
+    auto_generate: true
+    
+  updated_at:
+    type: "datetime"
+    description: "Last update time"
+    required: true
+    auto_update: true
+
+indexes:
+  - fields: ["delegation_id", "specialist_id"]
+    description: "Find all updates for a specialist in a delegation"
+    
+  - fields: ["task_id", "status"]
+    description: "Track task status"
+    
+  - fields: ["specialist_id", "created_at"]
+    order: ["ASC", "DESC"]
+    description: "Specialist's update history"
+    
+  - fields: ["status", "progress_percentage"]
+    description: "Find tasks by completion status"
+
+relationships:
+  delegation:
+    type: "belongs_to"
+    model: "expansion_delegation"
+    foreign_key: "delegation_id"
+    
+  blocker_resolutions:
+    type: "has_many"
+    model: "blocker_resolution"
+    foreign_key: "progress_id"
+
+validation:
+  - rule: "progress_percentage must match status (completed = 100)"
+  - rule: "specialist_id must match delegation assignments"
+  - rule: "blockers require blocking_agent to be specified"
+  - rule: "outputs marked ready must have valid paths"
+
+aggregations:
+  delegation_progress:
+    description: "Calculate overall delegation progress"
+    group_by: "delegation_id"
+    calculate:
+      - field: "progress_percentage"
+        operation: "average"
+        as: "overall_progress"
+        
+  specialist_productivity:
+    description: "Track specialist task completion"
+    group_by: "specialist_id"
+    calculate:
+      - field: "id"
+        operation: "count"
+        where: "status = 'completed'"
+        as: "completed_tasks"
+
+examples:
+  - description: "Chris updates Cloud Run deployment progress"
+    data:
+      type: "specialist_progress"
+      delegation_id: "del-123"
+      specialist_id: "gcp-compute-specialist"
+      specialist_name: "Chris"
+      task_id: "2.1.1"
+      task_description: "Setup Cloud Run for API"
+      status: "in_progress"
+      progress_percentage: 60
+      details:
+        current_action: "Configuring service with Terraform"
+        completed_steps:
+          - "Container image built"
+          - "Service account created"
+        remaining_steps:
+          - "Deploy to Cloud Run"
+          - "Configure domain mapping"
+      outputs:
+        - type: "terraform"
+          path: "terraform/modules/cloud-run/main.tf"
+          ready: true
+        - type: "config"
+          path: "config/cloud-run-service.yaml"
+          ready: false
+      context7_refs:
+        - library: "/google/cloud-docs"
+          query: "cloud run terraform"
+          version: "latest"
+          findings: "New CPU allocation options available"

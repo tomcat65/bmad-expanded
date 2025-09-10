@@ -1,7 +1,3 @@
-# /review-story Task
-
-When this command is used, execute the following task:
-
 <!-- Powered by BMAD™ Core -->
 
 # review-story
@@ -39,7 +35,7 @@ required:
 ### 1.5 Domain-Specific Testing Requirements
 
 [[LLM: Execute domain detection and apply specialized testing requirements
-1. Load common/patterns/expansion-detection.yaml  
+1. Load patterns from: common/patterns/expansion-detection.yaml (NOT under .bmad-core)
 2. Analyze story content, file paths, and code patterns
 3. Calculate confidence scores for each domain
 4. If any domain confidence > threshold, apply domain-specific testing below

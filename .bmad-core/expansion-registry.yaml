@@ -1,0 +1,48 @@
+version: 2.0.0
+generated: '2025-09-10T01:13:14.984Z'
+packs:
+  cloud-gcp:
+    id: cloud-gcp
+    agents:
+      leader: cloud-gcp-lead
+      specialists: []
+      liaisons:
+        cloud: cloud-gcp-ux-liaison
+    domain_detection: &ref_0
+      keywords:
+        primary:
+          - gcp
+          - google cloud
+          - terraform
+          - cloud run
+          - firestore
+          - gke
+          - cloud storage
+          - google kubernetes
+        secondary:
+          - deploy
+          - infrastructure
+          - cloud
+          - kubernetes
+          - serverless
+          - container
+      patterns:
+        - pattern: deploy.*to.*gcp
+          confidence_boost: 20
+        - pattern: setup.*cloud run
+          confidence_boost: 25
+        - pattern: configure.*firestore
+          confidence_boost: 25
+        - pattern: create.*gcp.*infrastructure
+          confidence_boost: 30
+        - pattern: implement.*cloud storage
+          confidence_boost: 20
+        - pattern: setup.*google.*cloud
+          confidence_boost: 25
+        - pattern: terraform.*gcp
+          confidence_boost: 30
+      confidence_threshold: 65
+    context7_libraries: []
+domain_detection:
+  cloud-gcp: *ref_0
+consultation_map: {}

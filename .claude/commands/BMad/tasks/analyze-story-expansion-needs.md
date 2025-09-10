@@ -1,7 +1,7 @@
-# Task: Analyze Story for Expansion Pack Needs
+# Task: Analyze Story for Expansion Pack Needs (Dynamic)
 
 ## Overview
-This task helps James analyze a story to detect if specialized expansion packs should be activated.
+This task helps James analyze a story to detect if specialized expansion packs should be activated using the dynamic registry system.
 
 ## When to Use
 - Automatically when a story is loaded
@@ -17,21 +17,45 @@ Read the current story file and extract:
 - Technical keywords
 - Dev notes
 
-### 2. Run Domain Detection
+### 2. Run Domain Detection (Dynamic)
 
-[[LLM: Execute pattern detection using common infrastructure]]
+[[LLM: Execute pattern detection using dynamic registry]]
 ```yaml
 detection_process:
-  1. load_patterns: common/patterns/expansion-detection.yaml
-  2. load_utility: common/utils/pattern-detection.md
-  3. for_each_domain:
+  1. try_dynamic_registry:
+     - Check if .bmad-core/expansion-registry.yaml exists
+     - If exists: Load domain_detection section
+     - Use for primary analysis
+  
+  2. fallback_to_static:
+     - If no registry: Load common/patterns/expansion-detection.yaml
+     - Use as fallback patterns
+  
+  3. load_utility: common/utils/pattern-detection.md
+  
+  4. for_each_domain:
      - Extract keywords from story content
      - Match against keywords (primary: 10pts, secondary: 5pts)
      - Check file_patterns in story file list (15pts each)
      - Match code_patterns in task descriptions (20pts each)
      - Calculate confidence score
-  4. if confidence > domain.confidence_threshold:
+  
+  5. if confidence > domain.confidence_threshold:
      - Domain is detected for expansion pack consideration
+```
+
+### Dynamic Registry Integration
+```yaml
+# First, attempt to load dynamic registry
+dynamic_loading:
+  registry_path: .bmad-core/expansion-registry.yaml
+  if_exists:
+    - Load packs section for available expansions
+    - Load domain_detection for pattern matching
+    - Use consultation_map for cross-agent support
+  else:
+    - Fall back to static patterns
+    - Log: "Dynamic registry not found, using static patterns"
 ```
 
 ### 3. Calculate Confidence Scores
@@ -102,6 +126,7 @@ if enhanced_mode AND confidence > threshold:
   message: |
     ## 📊 Story Analysis Complete
     
+    **Source**: Dynamic Registry (.bmad-core/expansion-registry.yaml)
     **Detected**: {domain} infrastructure (confidence: {score}%)
     **Auto-assembling**: {expansion_pack} team
     
@@ -116,6 +141,7 @@ if enhanced_mode AND confidence > threshold:
 ## 📊 Story Analysis Complete
 
 **Story**: [Story Title]
+**Registry**: Dynamic (📦 {count} packs available)
 
 ### Pattern Detection Results:
 
@@ -129,7 +155,7 @@ if enhanced_mode AND confidence > threshold:
 - No significant patterns detected
 
 ### Infrastructure Analysis:
-Based on pattern detection from common/patterns/expansion-detection.yaml:
+Based on dynamic registry patterns:
 - 5 of 8 tasks require cloud infrastructure expertise
 - Terraform modules needed for IaC
 - Security and monitoring considerations
@@ -138,7 +164,7 @@ Based on pattern detection from common/patterns/expansion-detection.yaml:
 I recommend assembling the Cloud GCP expansion pack team.
 - **Leader**: cloud-gcp-lead
 - **Specialists**: gcp-compute, gcp-storage, gcp-security, gcp-terraform
-- **Pattern source**: common/patterns/expansion-detection.yaml
+- **Pattern source**: Dynamic Registry
 
 Would you like me to:
 1. 🚀 Assemble Cloud GCP team (*assemble-team cloud-gcp)
@@ -217,6 +243,8 @@ Common technology to Context7 mappings:
 4. **Continuation**: Only after user confirms completion
 
 ## Success Criteria
+- [ ] Dynamic registry loaded if available
+- [ ] Fallback to static patterns works
 - [ ] All technical keywords extracted
 - [ ] Confidence scores calculated accurately
 - [ ] Clear recommendations provided
@@ -238,7 +266,8 @@ Common technology to Context7 mappings:
 
 ### Analysis Output:
 ```
-Loading patterns from: common/patterns/expansion-detection.yaml
+Loading patterns from: .bmad-core/expansion-registry.yaml (Dynamic)
+Available expansion packs: 1 (cloud-gcp)
 
 Pattern Detection Analysis:
 ==========================
@@ -251,15 +280,17 @@ Domain: cloud-gcp
 - Threshold: 65% ✅ DETECTED
 
 Domain: mobile-development
-- No significant matches found
-- Score: 0 points / ~60 possible = 0% confidence
-- Threshold: 70% ❌ NOT DETECTED
+- Not found in dynamic registry
+- Score: N/A
+- Threshold: N/A ❌ NOT AVAILABLE
 
 Recommendation: Activate Cloud GCP expansion pack team
 ```
 
 ## Integration Notes
-- This task uses common/patterns/expansion-detection.yaml for all pattern matching
+- This task first tries .bmad-core/expansion-registry.yaml for dynamic patterns
+- Falls back to common/patterns/expansion-detection.yaml if registry missing
 - Results integrate with dev.md orchestration capabilities
 - Updates TodoWrite with delegation decisions
 - Works with both .bmad-core and .claude locations
+- Dynamic registry allows new packs without task modification

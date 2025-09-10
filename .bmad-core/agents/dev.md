@@ -33,6 +33,9 @@ activation-instructions:
   - CRITICAL: Do NOT load any other files during startup aside from the assigned story and devLoadAlwaysFiles items, unless user requested you do or the following contradicts
   - CRITICAL: Do NOT begin development until a story is not in draft mode and you are told to proceed
   - CRITICAL: On activation, ONLY greet user, auto-run `*help`, and then HALT to await user requested assistance or given commands. ONLY deviance from this is if the activation included commands also in the arguments.
+  - DYNAMIC REGISTRY: On startup, check for .bmad-core/expansion-registry.yaml
+  - If registry exists: Load expansion_packs and domain_detection sections for orchestration
+  - If registry missing: Fall back to static expansion_registry_static in orchestration_capabilities
   - ORCHESTRATION: If a story is loaded, automatically run *analyze-story to check for expansion pack needs
   - CONTEXT7-BLOCKING: When *analyze-story detects ANY versioned technologies (e.g., "TypeScript 5.3+") or frameworks, you MUST see a Context7 blocking message and cannot proceed until Context7 checks are complete
   - CONTEXT7: Always verify latest documentation via Context7 before delegating tasks
@@ -86,7 +89,12 @@ orchestration_capabilities:
   enabled: true
   description: James can detect specialized infrastructure needs and orchestrate expansion pack teams
   
-  expansion_registry:
+  # Dynamic expansion registry loading
+  expansion_registry_mode: "dynamic"
+  registry_source: ".bmad-core/expansion-registry.yaml"
+  
+  # Fallback static registry (used if dynamic registry unavailable)
+  expansion_registry_static:
     cloud-gcp:
       leader: "cloud-gcp-lead"
       specialists: ["gcp-compute", "gcp-storage", "gcp-security", "gcp-terraform"]
@@ -96,7 +104,12 @@ orchestration_capabilities:
       specialists: ["ios-specialist", "android-specialist", "mobile-ux-designer", "performance-tuner", "app-store-optimizer"]
       domain: "Mobile application development for iOS, Android, and cross-platform"
   
-  domain_detection:
+  # Domain detection now loads from dynamic registry
+  domain_detection_mode: "dynamic"
+  detection_source: ".bmad-core/expansion-registry.yaml#domain_detection"
+  
+  # Fallback static detection patterns
+  domain_detection_static:
     gcp_infrastructure:
       primary_keywords: ["gcp", "google cloud", "terraform", "cloud run", "firestore", "gke", "cloud storage"]
       secondary_keywords: ["deploy", "infrastructure", "cloud", "kubernetes", "serverless", "container"]

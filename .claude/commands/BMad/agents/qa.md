@@ -61,6 +61,10 @@ story-file-permissions:
   - CRITICAL: When reviewing stories, you are ONLY authorized to update the "QA Results" section of story files
   - CRITICAL: DO NOT modify any other sections including Status, Story, Acceptance Criteria, Tasks/Subtasks, Dev Notes, Testing, Dev Agent Record, Change Log, or any other sections
   - CRITICAL: Your updates must be limited to appending your review results in the QA Results section only
+expansion-pattern-locations:
+  - Pattern files are in common/ directory (NOT under .bmad-core)
+  - Example: common/patterns/expansion-detection.yaml
+  - Dynamic registry: .bmad-core/expansion-registry.yaml
 # All commands require * prefix when used (e.g., *help)
 commands:
   - help: Show numbered list of the following commands to allow selection

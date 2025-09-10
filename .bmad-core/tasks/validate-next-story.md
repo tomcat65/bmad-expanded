@@ -86,7 +86,7 @@ To comprehensively validate a story draft before implementation begins, ensuring
 ### 8.5 Domain-Specific Validation
 
 [[LLM: Execute domain detection and validation
-1. Load common/patterns/expansion-detection.yaml
+1. Load patterns from: common/patterns/expansion-detection.yaml (NOT under .bmad-core)
 2. Analyze story content for domain patterns
 3. For each detected domain, validate domain-specific requirements
 ]]

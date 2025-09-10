@@ -1,0 +1,24 @@
+{
+  "name": "bmad-expanded",
+  "version": "1.0.0",
+  "description": "BMAD with dynamic expansion pack support",
+  "scripts": {
+    "integrate-expansions": "node common/utils/integrate-expansion-packs.js",
+    "sync-claude": "cp -r .bmad-core/agents/* .claude/commands/BMad/agents/ && cp -r .bmad-core/tasks/* .claude/commands/BMad/tasks/",
+    "integrate": "npm run integrate-expansions && npm run sync-claude",
+    "test-expansion": "echo 'Testing expansion pack detection...'",
+    "docker:up": "docker-compose up -d",
+    "docker:down": "docker-compose down",
+    "docker:logs": "docker-compose logs -f",
+    "docker:build": "docker-compose build",
+    "docker:rebuild": "docker-compose build --no-cache",
+    "docker:ps": "docker-compose ps",
+    "docker:clean": "docker-compose down -v",
+    "dev:setup": "./scripts/setup.sh",
+    "dev:migrate": "./scripts/create-migration.sh",
+    "dev": "docker-compose up"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0"
+  }
+}

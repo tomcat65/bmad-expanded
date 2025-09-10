@@ -1,7 +1,3 @@
-# /create-next-story Task
-
-When this command is used, execute the following task:
-
 <!-- Powered by BMAD™ Core -->
 
 # Create Next Story Task
@@ -102,7 +98,7 @@ ALWAYS cite source documents: `[Source: architecture/{filename}.md#{section}]`
   - Link tasks to ACs where applicable (e.g., `Task 1 (AC: 1, 3)`)
   
   [[LLM: Execute domain detection for task injection
-  1. Load common/patterns/expansion-detection.yaml
+  1. Load patterns from: common/patterns/expansion-detection.yaml (NOT under .bmad-core)
   2. Analyze: story title, AC content, detected tech stack, file patterns
   3. For each domain with confidence > threshold, inject domain tasks below
   ]]
